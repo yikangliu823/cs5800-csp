@@ -1,7 +1,6 @@
-# Constraint Satisfaction with Backtracking
+<h1 align="center">Shared Handbook Draft</h1>
 
-Draft shared algorithm handbook. The companion PDF is a two-page handout.
-Group review and comparison with the original course rubric remain necessary.
+<p align="center">Mengyuan Ding, Yanshi Liu, Yikang Liu, Bolin Zeng</p>
 
 ## 1. Problem, input and output
 
