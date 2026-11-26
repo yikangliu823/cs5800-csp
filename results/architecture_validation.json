@@ -1,0 +1,21 @@
+{
+  "seed": 1601,
+  "configurations": [
+    "C0",
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5"
+  ],
+  "models_checked": 100,
+  "satisfiable_models": 50,
+  "unsatisfiable_models": 50,
+  "empty_models": 18,
+  "models_with_empty_initial_domains": 41,
+  "reference_solutions": 190,
+  "configuration_comparisons": 600,
+  "ac3_checks": 100,
+  "ac3_wipeouts": 50,
+  "unsatisfiable_arc_consistent_models": 0
+}

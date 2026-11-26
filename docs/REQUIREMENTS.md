@@ -28,8 +28,10 @@ correctness criterion. Test current legal-domain selection and report measured
 results, including ties or regressions. Similarly, cumulative ablation estimates
 conditional increments, not independent causal contributions of every heuristic.
 
-The requested domain-wipeout animation needs propagation enabled. With every
-heuristic and inference disabled, show failed value checks instead. These are
+The requested domain-wipeout animation needs propagation enabled and an explicit
+manual Q=2 branch after WA=0 and NT=1; see INTEGRATION.md. The default FC path
+does not produce this wipeout. With inference disabled, show failed value checks
+instead. These are
 explicit specification adjustments for group review, not silent scope changes.
 
 A defect record must describe an observed issue and its actual fix. Do not invent

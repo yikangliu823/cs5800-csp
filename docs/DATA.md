@@ -10,9 +10,9 @@
   Tasmania is disconnected. Six mainland colorings times three Tasmania choices
   yield 18 solutions. No color-permutation quotient is taken.
 - USA: 48 contiguous states, four labeled colors, state abbreviations sorted
-  alphabetically. Shared boundaries are edges; point-only Four Corners contacts
-  are excluded. Alaska, Hawaii and the District of Columbia are excluded.
-  The [AIMA map example](https://aima.cs.berkeley.edu/python/csp.html) was consulted,
+  alphabetically. Land and shared-river borders are edges; open-water-only
+  boundaries and point-only Four Corners contacts are excluded. Alaska, Hawaii and the District of Columbia are excluded.
+  The [textbook map example](https://aima.cs.berkeley.edu/python/csp.html) was consulted,
   but its old list contains errors (including NY-CA and KA for KS) and was not
   copied directly. The model explicitly includes NY-CT, IL-KY and IN-OH.
 - N-Queens: one variable per column, rows 0 through n-1, row and diagonal binary

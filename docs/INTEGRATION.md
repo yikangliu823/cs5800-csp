@@ -8,9 +8,20 @@ and four counters. Follow the algorithm steps in API.md exactly. No Python servi
 is needed by the final offline HTML demo. Counter equality is still for B to verify.
 
 With inference disabled, a domain cannot visibly become empty because no domain
-pruning occurs. Use FC for the requested Australia wipeout animation, and label
-that setting explicitly; the original demonstration requirement is contradictory.
-Use variable order WA, NT, Q, SA, NSW, V, T and colors 0, 1, 2.
+pruning occurs. The default first-solution FC path also finishes without the
+requested wipeout. Use this explicitly labeled manual branch instead:
+
+1. Select static variables with FC enabled. Keep WA, NT, Q, SA, NSW, V, T order
+   and colors 0, 1, 2.
+2. Choose WA=0, then NT=1. SA has only {2}; Q has {0,2}.
+3. Manually try Q=2 before Q=0. FC removes 2 from SA, making SA empty.
+4. Undo Q=2. Restore SA to {2} and Q's domain to {0,2}. NSW was untouched because
+   FC stops at the first wipeout and visits SA before NSW.
+5. Try Q=0 and continue to a solution.
+
+This controlled demonstration changes the chosen value order. Do not compare its
+counters with the default static-order parity fixture. Label it as a manual
+branch, and use an unchanged preset for exact counter reconciliation.
 
 ## C: independent verification
 

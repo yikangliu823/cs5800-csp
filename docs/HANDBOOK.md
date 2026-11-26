@@ -84,7 +84,6 @@ should inspect every returned assignment without reusing search logic.
 
 ## References
 
-Russell and Norvig, *Artificial Intelligence: A Modern Approach*, constraint
-satisfaction chapter; [companion code](https://aima.cs.berkeley.edu/python/csp.html).
+Russell and Norvig, constraint satisfaction textbook chapter; [companion code](https://aima.cs.berkeley.edu/python/csp.html).
 Peter Norvig, [Solving Every Sudoku Puzzle](https://norvig.com/sudoku.html).
 Project-specific operational details: [API contract](API.md).

@@ -48,7 +48,8 @@ solution; complete enumeration is reserved for correctness tests.
 - [Requirements and adjustments](docs/REQUIREMENTS.md): scope, compatible additions and unresolved course details.
 - [Dataset provenance](docs/DATA.md): fixed puzzle IDs and map conventions.
 - [Experiment protocol](docs/EXPERIMENTS.md): reproducibility and interpretation.
-- [Handbook draft](docs/HANDBOOK.md) and [quiz draft](docs/KAHOOT.md).
+- [Handbook draft](docs/HANDBOOK.md), [two-page handout](docs/HANDBOOK.pdf),
+  and [quiz draft](docs/KAHOOT.md).
 
 Use `member-a`, `member-b`, `member-c`, and `member-d` branches. A owns
 `csp/csp.py` and `csp/solver.py`. Request at least one teammate review before
