@@ -50,3 +50,39 @@ the repository as private. Algorithm 1 is numbered project pseudocode, not a
 verbatim reproduction of the external implementation. Its implementation reference
 is the versioned solver entry [3]. The numbered, ruled listing is a presentation
 choice; it does not claim that every IEEE venue mandates one pseudocode layout.
+
+## Typography and page layout
+
+The PDF now uses the IEEEtran conference document class with two columns,
+10-point Times-family body text, justified paragraphs and first-line indentation.
+Main sections use Roman numerals and centered small capitals. References use the
+class's smaller type and hanging numbers. Mathematical variables, sets, arrows
+and exponents are typeset as mathematics. Citations stay with the preceding word
+and appear before sentence punctuation. Table I uses a numbered caption and
+horizontal rules.
+
+The title and author names remain centered and unchanged. The extra second-page
+title and the footer label are absent. Page numbers remain for group review.
+The document retains the teaching-handout structure; the template supplies its
+typography, not an additional instructor requirement.
+
+The editable print source is [HANDBOOK.tex](HANDBOOK.tex). To rebuild the PDF with
+Tectonic, run `tectonic docs/HANDBOOK.tex` from the repository root. The Markdown
+version remains the convenient reading copy. Keep its wording and the print
+source synchronized when making later edits.
+
+## Editorial review
+
+The review covered every section, the algorithm, table and references, while
+excluding the title and author names. The register is a concise academic teaching
+handout. The revision changes three section headings, seven prose paragraphs and
+one table cell. It replaces conversational wording and fragmentary lead-ins,
+connects procedural sentences, separates the search-tree bound from per-node
+costs, and specifies which neighbors the degree heuristic prioritizes.
+
+The editorial comparison preserves every numeric token, mathematical expression,
+citation, reference entry and line of Markdown pseudocode. It also preserves the
+paragraph count and section order. No result, source or empirical claim was added.
+The timeout qualification, conditional correctness argument, warning about
+heuristic performance, and distinction between illustrative traces and measured
+timings remain. Known solution counts are still verification targets.

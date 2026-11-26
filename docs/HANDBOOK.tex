@@ -1,0 +1,134 @@
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{newtxtext,newtxmath}
+\usepackage{array,booktabs,tabularx}
+\usepackage{algorithmic}
+\usepackage{balance}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Shared Handbook Draft},
+  pdfauthor={Mengyuan Ding, Yanshi Liu, Yikang Liu, Bolin Zeng}
+}
+\begin{document}
+\title{Shared Handbook Draft}
+\author{\IEEEauthorblockN{Mengyuan Ding, Yanshi Liu, Yikang Liu, Bolin Zeng}}
+\maketitle
+\pagestyle{plain}
+\thispagestyle{plain}
+
+
+\section{Problem, Input, and Output}
+
+A constraint satisfaction problem (CSP) asks for values that satisfy all constraints simultaneously~\cite{norvig-csp}. The input consists of a set of variables $X$, a finite domain $D(x)$ for each variable $x$, and constraints $C$ specifying compatible choices. The output is one complete legal assignment or failure after exhaustive search. Enumeration instead counts every legal assignment; a timeout means unfinished search, not proof of no solution.
+
+In map coloring, variables are regions, domains are colors, and adjacent regions must differ. In N-Queens, variables are columns and values are rows; two queens must not share a row or diagonal. Scheduling similarly assigns time slots while avoiding conflicts. Our solver handles binary constraints; Sudoku units are represented by pairwise inequality constraints~\cite{norvig-sudoku}.
+
+\section{Backtracking Search}
+
+Backtracking assigns one variable at a time and rejects values that conflict with assigned neighbors. Optional constraint propagation removes impossible future values. If a branch fails, its changes are restored before another value is tried. Search starts with an empty assignment and the initial domains. With propagation disabled, INFER returns true.
+
+\begin{figure}[!ht]
+\small
+\raggedright
+\hrule
+\vspace{4pt}
+\noindent\textbf{Algorithm 1} Backtracking search~\cite{project-solver}.
+\vspace{4pt}
+\hrule
+\vspace{4pt}
+\noindent\textbf{Input:} Finite CSP $(X,D,C)$; partial assignment $A$, initially empty.\\
+\textbf{Output:} A complete legal assignment, or failure.
+\begin{algorithmic}[1]
+\STATE \textsc{Search}$(A,D)$:
+\STATE \quad \textbf{if} $A$ is complete: \textbf{return} a copy of $A$
+\STATE \quad $x \gets \textsc{SelectUnassigned}(A,D)$
+\STATE \quad \textbf{for} $v$ \textbf{in} $\textsc{OrderValues}(x,A,D)$:
+\STATE \qquad \textbf{if} $x=v$ is consistent with $A$:
+\STATE \qquad\quad save changes; $A[x]\gets v$; $D[x]\gets\{v\}$
+\STATE \qquad\quad \textbf{if} $\textsc{Infer}(A,D)$ succeeds:
+\STATE \qquad\qquad $r\gets\textsc{Search}(A,D)$
+\STATE \qquad\qquad \textbf{if} $r\ne\mathrm{failure}$: \textbf{return} $r$
+\STATE \qquad\quad restore domains; remove $x$ from $A$
+\STATE \quad \textbf{return} failure
+\end{algorithmic}
+\vspace{2pt}
+\hrule
+\end{figure}
+
+
+Enumeration records each solution and continues instead of returning early. The implementation restores branch state even when search exits early.
+
+\section{Worked Example and Propagation}
+
+Take the edge $A$-$B$, requiring different colors, with $D(A)=\{\mathrm{red},\mathrm{blue}\}$ and $D(B)=\{\mathrm{red}\}$. Use static variable order $A$, $B$ and value order red, blue. Try $A=\mathrm{red}$: forward checking deletes red from $B$, so $D(B)$ becomes empty and the branch fails. Undo $A=\mathrm{red}$ and restore both initial domains. Try $A=\mathrm{blue}$: $B$ keeps red. Assign $B=\mathrm{red}$ and return the complete solution $\{A:\mathrm{blue},B:\mathrm{red}\}$. Restoring the domains permits the second branch; a deletion from the first branch must not persist into it.
+
+For stronger propagation, consider $A$-$B$-$C$ with every domain $\{\mathrm{red},\mathrm{blue}\}$. Assign $A=\mathrm{red}$. Forward checking (FC) removes red from $B$ only. Maintaining arc consistency (MAC) also propagates $D(B)=\{\mathrm{blue}\}$ to $C$, deleting blue and leaving $D(C)=\{\mathrm{red}\}$. Undoing the choice restores both affected domains. These are illustrative traces, not experimental timing measurements.
+
+\section{Ordering Heuristics and Inference}
+
+MRV means minimum remaining values; LCV means least constraining value. Variable heuristics decide what to assign, value heuristics decide what to try first, and inference deletes impossible choices without selecting a solution.
+
+\begin{table}[!ht]
+
+\caption{Variable ordering, value ordering, and inference}
+
+\label{tab:heuristics}
+
+\centering\footnotesize
+
+\setlength{\tabcolsep}{3pt}
+
+\renewcommand{\arraystretch}{1.18}
+
+\begin{tabularx}{\columnwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+
+\toprule
+
+\textbf{Technique} & \textbf{Decision or effect} & \textbf{Main tradeoff} \\
+
+\midrule
+
+MRV & Select the variable with the fewest currently legal values & Extra checks can expose failure earlier \\
+
+Degree & Break MRV ties using the most unassigned neighbors & Prioritize constraints on more neighbors \\
+
+LCV & Try values eliminating the fewest neighbor values & Extra checks preserve future options \\
+
+FC & Prune incompatible values from unassigned neighbors & Detect local domain wipeout \\
+
+MAC & Use AC-3 to propagate deletions through the graph & Stronger pruning costs more per node \\
+
+\bottomrule
+
+\end{tabularx}
+
+\end{table}
+
+An arc $x \to y$ is consistent when each value of $x$ has a compatible supporting value in $y$. AC-3 revises directed arcs and requeues affected incoming arcs after a deletion. MAC applies this during search. None of these heuristics guarantees fewer checks or faster execution on every instance.
+
+\section{Correctness and Limitations}
+
+Soundness follows because each accepted assignment satisfies constraints with assigned neighbors, and every binary constraint has been checked at a complete assignment. FC and AC-3 remove only values that cannot extend the current branch to a solution. Completeness follows from finite domains, exhaustive candidate exploration, sound pruning and exact restoration, which ensure that no legal solution is skipped. A callback may reorder candidates but must not omit them.
+
+Arc consistency is not satisfiability. A triangle with two colors has support across each edge, so initial AC-3 deletes nothing. Yet choosing either color at one vertex forces both other vertices to the same color, violating their shared edge. Search is still needed to establish the contradiction.
+
+\section{Complexity and Verification}
+
+For $n$ variables with at most $d$ values each, the search tree has exponentially many nodes in the worst case ($O(d^n)$ for $d \ge 2$). Checking and inference add costs at each node. Standard AC-3 costs $O(ed^3)$ in the worst case for $e$ directed arcs; MAC may pay this repeatedly. Space beyond the stored model is $O(nd+e)$ for domains, restoration records, the active arc queue and recursion, with no list of all solutions retained. Heuristics do not remove the general exponential worst case.
+
+Evaluation should record attempted assignments, consistency-routine calls, propagation deletions, and exhausted search nodes with no solution below them. Execution time is a supplementary measure. Known checks are 8-Queens: 92 solutions; Australia: 18 labeled colorings; two-color triangle and three-color K4: zero. An independent verifier should check complete assignments without reusing search logic.
+
+\balance
+\begin{thebibliography}{3}
+
+\bibitem{norvig-csp} P. Norvig. \emph{csp.py}. Accessed: Nov. 26, 2026. [Online]. Available: \url{https://aima.cs.berkeley.edu/python/csp.html}
+
+\bibitem{norvig-sudoku} P. Norvig. ``Solving Every Sudoku Puzzle.'' 2006. Accessed: Nov. 26, 2026. [Online]. Available: \url{https://norvig.com/sudoku.html}
+
+\bibitem{project-solver} CS5800 Project Team. \emph{CS5800 CSP Solver}. (ver. 1.0.0, 2026). GitHub, private repository. Accessed: Nov. 26, 2026. [Online]. Available: \url{https://github.com/yikangliu823/cs5800-csp/blob/v1.0.0/csp/solver.py}
+
+\end{thebibliography}
+
+\end{document}
