@@ -59,6 +59,7 @@ Timeouts are incomplete observations, not unsatisfiability proofs.
 - [Validation record](docs/VALIDATION.md) and [independent style review](docs/STYLE_REVIEW.md).
 - [Handbook draft](docs/HANDBOOK.md), [two-page handout](docs/HANDBOOK.pdf),
   and [quiz draft](docs/KAHOOT.md).
+- [Handbook review](docs/HANDBOOK_REVIEW.md): itemized checks and unavailable source requirements.
 
 Use `member-a`, `member-b`, `member-c`, and `member-d` branches. A owns
 `csp/csp.py` and `csp/solver.py`. Request at least one teammate review before
