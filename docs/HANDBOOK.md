@@ -1,89 +1,112 @@
 # Constraint Satisfaction with Backtracking
 
-Draft shared algorithm handbook. Intended as a two-page handout; the companion
-PDF fixes the page layout. Group review is required before submission.
+Draft shared algorithm handbook. The companion PDF is a two-page handout.
+Group review and comparison with the original course rubric remain necessary.
 
-## 1. What problem are we solving?
+## 1. Problem, input and output
 
-A constraint satisfaction problem (CSP) consists of variables, a finite domain
-for each variable, and constraints specifying compatible combinations. The goal
-is a complete assignment satisfying every constraint. In map coloring, variables
-are regions, domains are colors, and adjacent regions must have different colors.
-In N-Queens, one variable denotes each column; values are rows, with row and
-diagonal conflicts forbidden.
+A constraint satisfaction problem (CSP) asks for values that satisfy all constraints
+simultaneously. Input: variables X, a finite domain D(X) for each variable, and
+constraints C specifying compatible choices. Output: one complete legal assignment,
+or failure after exhaustive search. Enumeration instead counts every legal
+assignment; a timeout means unfinished search, not proof of no solution.
 
-## 2. Backtracking search
+In map coloring, variables are regions, domains are colors, and adjacent regions
+must differ. In N-Queens, variables are columns and values are rows; two queens
+must not share a row or diagonal. Scheduling similarly assigns time slots while
+avoiding conflicts. Our solver handles binary constraints; Sudoku units are
+represented by pairwise inequality constraints.
 
-Choose an unassigned variable and try its values one at a time. Reject any value
-that conflicts with an assigned neighbor. After a consistent choice, optionally
-propagate constraints and recurse. If the branch has no solution, undo its domain
-changes and assignment before trying another value. Return a complete assignment
-when found; exhaustion of every branch proves there is no solution.
+## 2. Core idea and pseudocode
+
+Assign one variable at a time. Reject values conflicting with assigned neighbors.
+Optionally propagate constraints to remove impossible future values. If the branch
+fails, restore its changes before trying another value. Start with an empty
+assignment and the initial domains. With propagation disabled, INFER returns true.
 
 ```text
-SEARCH(assignment, domains):
-    if every variable is assigned: return success
-    choose an unassigned variable X
-    for each value v in the chosen order:
-        if X = v is consistent with assignment:
-            save changes; assign X = v
-            if propagation succeeds and SEARCH succeeds:
-                return success
-            restore domains; remove X from assignment
+SEARCH(A, D):
+    if A assigns every variable: return a copy of A
+    X = SELECT_UNASSIGNED_VARIABLE(A, D)
+    for v in ORDER_VALUES(X, A, D):
+        if X = v is consistent with A:
+            save domain changes; set A[X] = v and D[X] = {v}
+            if INFER(A, D) succeeds:
+                result = SEARCH(A, D)
+                if result is not failure: return result
+            restore domains; remove X from A
     return failure
 ```
 
-Enumeration uses the same search but continues after each solution. Correct
-restoration is essential: pruning in one branch cannot remove choices from a
-sibling branch. Finite domains and trying every candidate preserve completeness.
+Enumeration records each solution and continues instead of returning early.
+The implementation restores branch state even when search exits early.
 
-## 3. A small propagation example
+## 3. Worked example and propagation
 
-Let A-B-C be a chain, each with domain {red, blue}, and require different colors
-on each edge. Choose A = red. Forward checking removes red from B, leaving B = blue.
-MAC also revises C against B and removes blue from C, leaving C = red. Undoing the
-choice restores both domains. This example illustrates propagation; it is not an
-experimental performance measurement.
+Take the edge A-B, requiring different colors, with D(A)={red, blue} and D(B)={red}.
+Use static variable order A, B and value order red, blue. Try A=red: forward
+checking deletes red from B, so B becomes empty and the branch fails. Undo A=red
+and restore both initial domains. Try A=blue: B keeps red. Assign B=red and return
+the complete solution {A: blue, B: red}. Restoration is what makes the second
+branch possible; a deletion from the first branch must not persist into it.
 
-## 4. Choosing the next step
+For stronger propagation, consider A-B-C with every domain {red, blue}. Assign
+A=red. Forward checking (FC) removes red from B only. Maintaining arc consistency
+(MAC) also propagates B={blue} to C, deleting blue and leaving C={red}. Undoing
+the choice restores both affected domains. These are illustrative traces, not
+experimental timing measurements.
+
+## 4. Choosing variables, values and inference
+
+MRV means minimum remaining values; LCV means least constraining value. Variable
+heuristics decide what to assign, value heuristics decide what to try first, and
+inference deletes impossible choices without selecting a solution for us.
 
 | Technique | Decision or effect | Main tradeoff |
 | --- | --- | --- |
-| MRV | Select the fewest currently legal values | Spend checks to expose difficult choices early |
-| Degree | Break MRV ties using most unassigned neighbors | Prioritize choices affecting more variables |
-| LCV | Try values eliminating the fewest neighbor values | Spend checks to preserve future options |
-| FC | Remove incompatible values from unassigned neighbors | Detect local domain wipeout early |
-| MAC with AC-3 | Propagate unsupported-value deletions across arcs | Stronger propagation with more work per node |
+| MRV | Select the variable with the fewest currently legal values | Extra checks can expose failure earlier |
+| Degree | Break MRV ties using the most unassigned neighbors | Prioritize wider influence |
+| LCV | Try values eliminating the fewest neighbor values | Extra checks preserve future options |
+| FC | Prune incompatible values from unassigned neighbors | Detect local domain wipeout |
+| MAC | Use AC-3 to propagate deletions through the graph | Stronger pruning costs more per node |
 
-An arc X -> Y is consistent when every current value of X has at least one
-compatible value in Y. AC-3 repeatedly revises arcs; a deletion schedules affected
-incoming arcs again. MAC maintains this property during backtracking search.
+An arc X -> Y is consistent when each value of X has a compatible supporting
+value in Y. AC-3 revises directed arcs and requeues affected incoming arcs after
+a deletion. MAC applies this during search. None of these heuristics guarantees
+fewer checks or faster execution on every instance.
 
-## 5. Propagation is not a proof of satisfiability
+## 5. Why it works and where it stops
 
-A triangle with two colors is arc-consistent: each color has the other color as
-support across every edge, so initial AC-3 removes zero values. It is nevertheless
-unsatisfiable. Giving the first vertex red forces both other vertices blue, but
-those vertices are adjacent. Search detects the contradiction. Nonempty domains
-after AC-3 do not guarantee a global solution.
+Soundness: each accepted assignment satisfies constraints with assigned neighbors;
+at a complete assignment, every binary constraint has been checked. FC and AC-3
+remove only values that cannot extend the current branch to a solution.
+Completeness: finite domains, exhaustive candidate exploration, sound pruning and
+exact restoration ensure that no legal solution is skipped. A callback may reorder
+candidates but must not omit them.
 
-## 6. Cost and verification
+Arc consistency is not satisfiability. A triangle with two colors has support
+across each edge, so initial AC-3 deletes nothing. Yet choosing either color at
+one vertex forces both other vertices to the same color, violating their shared
+edge. Search is still needed to establish the contradiction.
 
-With n variables and at most d values, backtracking may explore exponentially many
-assignments, on the order of d^n in the worst case, with additional work for checks
-and inference. Standard AC-3 has an O(e d^3) worst-case bound for e directed arcs.
-Heuristics change search order, not the worst-case exponential nature of general
-CSP solving. LCV or MAC can reduce failures yet increase total checking work.
+## 6. Complexity and verification
 
-Our four deterministic measures are attempted assignments, calls to the
-consistency routine, values deleted by propagation, and exhausted search nodes
-whose subtree contains no solution. Elapsed time is supplementary. Known checks
-include 8-Queens = 92 placements, Australia = 18 labeled colorings, and zero
-solutions for a two-color triangle or three-color K4. An independent verifier
-should inspect every returned assignment without reusing search logic.
+For n variables with at most d values each, the search tree has exponentially many
+nodes in the worst case (O(d^n) for d >= 2), plus checking and inference costs per
+node. Standard AC-3 costs O(e d^3) in the worst case for e directed arcs; MAC may
+pay this repeatedly. Space beyond the stored model is O(nd + e) for domains,
+restoration records, the active arc queue and recursion, with no list of all
+solutions retained. Heuristics do not remove the general exponential worst case.
+
+Measure attempted assignments, consistency-routine calls, propagation deletions,
+and exhausted search nodes with no solution below them. Time is supplementary.
+Known checks are 8-Queens: 92 solutions; Australia: 18 labeled colorings;
+two-color triangle and three-color K4: zero. An independent verifier should
+check complete assignments without reusing search logic.
 
 ## References
 
-Russell and Norvig, constraint satisfaction textbook chapter; [companion code](https://aima.cs.berkeley.edu/python/csp.html).
+Russell and Norvig, constraint satisfaction textbook chapter:
+[companion implementation](https://aima.cs.berkeley.edu/python/csp.html).
 Peter Norvig, [Solving Every Sudoku Puzzle](https://norvig.com/sudoku.html).
-Project-specific operational details: [API contract](API.md).
+Project conventions: [API contract](https://github.com/yikangliu823/cs5800-csp/blob/main/docs/API.md).
