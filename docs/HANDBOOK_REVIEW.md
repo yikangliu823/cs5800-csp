@@ -33,8 +33,20 @@ These are editorial and technical checks, not invented instructor requirements.
 | Correctness | Completeness mentioned briefly | Soundness, safe pruning and completeness explained separately |
 | Complexity | Search and AC-3 time only | Model assumptions, repeated MAC cost and auxiliary space added |
 | Limits | Triangle counterexample included | Retained, with explicit warning that timeouts are incomplete observations |
-| Verification and references | Known answers and links included | Retained; no independent teammate results claimed |
+| Verification and references | Known answers and links included | Known answers retained; references use IEEE numbering and online/software entries; project source is linked at v1.0.0 |
 
 The two-page PDF is the page-limited handout. This review record is supporting
 repository documentation, not an extra page of the handbook. The frozen v1.0.0
 release and measured experiments are unchanged by this documentation revision.
+
+## Citation and algorithm presentation
+
+Reference entries follow the online-source and software patterns in the
+[IEEE Reference Guide](https://journals.ieeeauthorcenter.ieee.org/wp-content/uploads/sites/7/IEEE_Reference_Guide.pdf).
+Citations appear as bracketed numbers in order of first mention. The PDF uses
+hanging reference numbers and includes verified author information, source titles,
+access dates and URLs. The project software entry specifies v1.0.0 and identifies
+the repository as private. Algorithm 1 is numbered project pseudocode, not a
+verbatim reproduction of the external implementation. Its implementation reference
+is the versioned solver entry [3]. The numbered, ruled listing is a presentation
+choice; it does not claim that every IEEE venue mandates one pseudocode layout.

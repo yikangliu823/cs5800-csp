@@ -5,7 +5,7 @@
 ## 1. Problem, input and output
 
 A constraint satisfaction problem (CSP) asks for values that satisfy all constraints
-simultaneously. Input: variables X, a finite domain D(X) for each variable, and
+simultaneously [1]. Input: variables X, a finite domain D(X) for each variable, and
 constraints C specifying compatible choices. Output: one complete legal assignment,
 or failure after exhaustive search. Enumeration instead counts every legal
 assignment; a timeout means unfinished search, not proof of no solution.
@@ -14,7 +14,7 @@ In map coloring, variables are regions, domains are colors, and adjacent regions
 must differ. In N-Queens, variables are columns and values are rows; two queens
 must not share a row or diagonal. Scheduling similarly assigns time slots while
 avoiding conflicts. Our solver handles binary constraints; Sudoku units are
-represented by pairwise inequality constraints.
+represented by pairwise inequality constraints [2].
 
 ## 2. Core idea and pseudocode
 
@@ -23,18 +23,22 @@ Optionally propagate constraints to remove impossible future values. If the bran
 fails, restore its changes before trying another value. Start with an empty
 assignment and the initial domains. With propagation disabled, INFER returns true.
 
+Algorithm 1. Backtracking search (project pseudocode [3]).
+
 ```text
-SEARCH(A, D):
-    if A assigns every variable: return a copy of A
-    X = SELECT_UNASSIGNED_VARIABLE(A, D)
-    for v in ORDER_VALUES(X, A, D):
-        if X = v is consistent with A:
-            save domain changes; set A[X] = v and D[X] = {v}
-            if INFER(A, D) succeeds:
-                result = SEARCH(A, D)
-                if result is not failure: return result
-            restore domains; remove X from A
-    return failure
+Input:  Finite CSP (X, D, C); partial assignment A, initially empty.
+Output: A complete legal assignment, or failure.
+ 1  SEARCH(A, D):
+ 2      if A assigns every variable: return a copy of A
+ 3      X = SELECT_UNASSIGNED_VARIABLE(A, D)
+ 4      for v in ORDER_VALUES(X, A, D):
+ 5          if X = v is consistent with A:
+ 6              save changes; set A[X] = v and D[X] = {v}
+ 7              if INFER(A, D) succeeds:
+ 8                  result = SEARCH(A, D)
+ 9                  if result is not failure: return result
+10              restore domains; remove X from A
+11      return failure
 ```
 
 Enumeration records each solution and continues instead of returning early.
@@ -105,7 +109,8 @@ check complete assignments without reusing search logic.
 
 ## References
 
-Russell and Norvig, constraint satisfaction textbook chapter:
-[companion implementation](https://aima.cs.berkeley.edu/python/csp.html).
-Peter Norvig, [Solving Every Sudoku Puzzle](https://norvig.com/sudoku.html).
-Project conventions: [API contract](https://github.com/yikangliu823/cs5800-csp/blob/main/docs/API.md).
+[1] P. Norvig. *csp.py*. Accessed: Nov. 26, 2026. [Online]. Available: [https://aima.cs.berkeley.edu/python/csp.html](https://aima.cs.berkeley.edu/python/csp.html)
+
+[2] P. Norvig. "Solving Every Sudoku Puzzle." 2006. Accessed: Nov. 26, 2026. [Online]. Available: [https://norvig.com/sudoku.html](https://norvig.com/sudoku.html)
+
+[3] CS5800 Project Team. *CS5800 CSP Solver*. (ver. 1.0.0, 2026). GitHub, private repository. Accessed: Nov. 26, 2026. [Online]. Available: [https://github.com/yikangliu823/cs5800-csp/blob/v1.0.0/csp/solver.py](https://github.com/yikangliu823/cs5800-csp/blob/v1.0.0/csp/solver.py)
