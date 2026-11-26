@@ -61,7 +61,7 @@ and exponents are typeset as mathematics. Citations stay with the preceding word
 and appear before sentence punctuation. Table I uses a numbered caption and
 horizontal rules.
 
-The title and author names remain centered and unchanged. The extra second-page
+The title and author names are centered. The extra second-page
 title and the footer label are absent. Page numbers remain for group review.
 The document retains the teaching-handout structure; the template supplies its
 typography, not an additional instructor requirement.
@@ -96,6 +96,7 @@ University Oakland and includes 5000 MacArthur Boulevard, Oakland,
 CA 94613, USA. The address matches the university's
 [official campus contact page](https://oakland.northeastern.edu/about/contact-us/).
 
-The title remains "Shared Handbook Draft" as requested for the group review copy.
+The title is "Constraint Satisfaction with Backtracking (Draft)" as requested for
+the group review copy.
 The shared affiliation identifies the authors' institution; it does not assign
 contribution percentages or designate a corresponding author.

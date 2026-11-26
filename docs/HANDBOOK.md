@@ -1,4 +1,4 @@
-<h1 align="center">Shared Handbook Draft</h1>
+<h1 align="center">Constraint Satisfaction with Backtracking (Draft)</h1>
 
 <p align="center">Mengyuan Ding, Yanshi Liu, Yikang Liu, Bolin Zeng</p>
 
