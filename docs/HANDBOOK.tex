@@ -4,6 +4,7 @@
 \usepackage{array,booktabs,tabularx}
 \usepackage{algorithmic}
 \usepackage{balance}
+\usepackage{hyphenat}
 \usepackage[hyphens]{url}
 \usepackage[hidelinks]{hyperref}
 \urlstyle{same}
@@ -123,7 +124,7 @@ Arc consistency is not satisfiability. A triangle with two colors has support ac
 
 For $n$ variables with at most $d$ values each, the search tree has exponentially many nodes in the worst case ($O(d^n)$ for $d \ge 2$). Checking and inference add costs at each node. Standard AC-3 costs $O(ed^3)$ in the worst case for $e$ directed arcs; MAC may pay this repeatedly. Space beyond the stored model is $O(nd+e)$ for domains, restoration records, the active arc queue and recursion, with no list of all solutions retained. Heuristics do not remove the general exponential worst case.
 
-Evaluation should record attempted assignments, consistency-routine calls, propagation deletions, and exhausted search nodes with no solution below them. Execution time is a supplementary measure. Known checks are 8-Queens: 92 solutions; Australia: 18 labeled colorings; two-color triangle and three-color K4: zero. An independent verifier should check complete assignments without reusing search logic.
+Evaluation should record attempted assignments, con\-sis\-ten\-cy\hyp{}routine calls, propagation deletions, and exhausted search nodes with no solution below them. Execution time is a supplementary measure. Known checks are 8-Queens: 92 solutions; Australia: 18 labeled colorings; two-color triangle and three-color K4: zero. An independent verifier should check complete assignments without reusing search logic.
 
 \balance
 \begin{thebibliography}{3}

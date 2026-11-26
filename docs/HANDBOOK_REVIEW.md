@@ -61,6 +61,9 @@ and exponents are typeset as mathematics. Citations stay with the preceding word
 and appear before sentence punctuation. Table I uses a numbered caption and
 horizontal rules.
 
+The long compound term "consistency-routine" permits syllable breaks around its
+explicit hyphen to prevent excessive word spacing in the narrow body columns.
+
 The title and author names are centered. The extra second-page
 title and the footer label are absent. Page numbers remain for group review.
 The document retains the teaching-handout structure; the template supplies its
