@@ -41,6 +41,14 @@ puzzles, Australia three-coloring, and contiguous US 48-state four-coloring:
 14 instances × 6 configurations = 84 runs. Performance runs seek the first
 solution; complete enumeration is reserved for correctness tests.
 
+## Recorded results
+
+The complete E1 matrix produced **77 solved trials and 7 timeouts** at a uniform
+10-second limit. All returned solutions passed structural checks. See the
+[measured summary](results/SUMMARY.md), [ablation figure](results/e1_ablation.png),
+[N-Queens figure](results/e1_nqueens.png), and [three-minute talk](docs/TALK.md).
+Timeouts are incomplete observations, not unsatisfiability proofs.
+
 ## Integration
 
 - [API and counting contract](docs/API.md): exact ordering, counters, timeout semantics and callback signature.
@@ -48,6 +56,7 @@ solution; complete enumeration is reserved for correctness tests.
 - [Requirements and adjustments](docs/REQUIREMENTS.md): scope, compatible additions and unresolved course details.
 - [Dataset provenance](docs/DATA.md): fixed puzzle IDs and map conventions.
 - [Experiment protocol](docs/EXPERIMENTS.md): reproducibility and interpretation.
+- [Validation record](docs/VALIDATION.md) and [independent style review](docs/STYLE_REVIEW.md).
 - [Handbook draft](docs/HANDBOOK.md), [two-page handout](docs/HANDBOOK.pdf),
   and [quiz draft](docs/KAHOOT.md).
 

@@ -348,10 +348,12 @@ def plot(output: str | pathlib.Path) -> None:
     names = list(dict.fromkeys(row["instance"] for row in rows))
     fig, axes = plt.subplots(4, 4, figsize=(14, 11), layout="constrained")
     for ax, name in zip(axes.flat, names, strict=False):
+        largest = 1
         for i, label in enumerate(solver.CONFIGS):
             row, state = data[name, label]
             if state["complete"] == "True":
                 value = int(row["backtracks"]) + 1
+                largest = max(largest, value)
                 ax.bar(i, value, color=f"C{i}")
                 ax.text(
                     i,
@@ -373,19 +375,23 @@ def plot(output: str | pathlib.Path) -> None:
         ax.set_title(name, fontsize=10)
         ax.set_xticks(range(6), solver.CONFIGS, fontsize=8)
         ax.set_yscale("log")
-        ax.set_ylim(bottom=0.7)
+        ax.set_xlim(-0.6, 5.6)
+        ax.set_ylim(0.7, largest * 2)
         ax.set_ylabel("Backtracks + 1", fontsize=8)
     for ax in list(axes.flat)[len(names) :]:
         ax.set_visible(False)
     fig.suptitle(
         "E1 incremental ablation | completed runs only\n"
-        "Bar labels show raw counts. T = timeout, E = error.",
+        "Bar labels show raw counts. T = timeout, E = error.\n"
+        "C0 Static | C1 MRV | C2 +Degree | C3 +FC | C4 MAC | C5 +LCV",
         fontsize=13,
     )
     fig.savefig(output / "e1_ablation.png", dpi=160)
     plt.close(fig)
     fig, ax = plt.subplots(figsize=(9, 5), layout="constrained")
-    for label in solver.CONFIGS:
+    markers = ("o", "s", "^", "D", "v", "x")
+    line_styles = ("-", "--", ":", "-.", "-", "--")
+    for index, label in enumerate(solver.CONFIGS):
         xs = []
         ys = []
         missing = []
@@ -399,7 +405,16 @@ def plot(output: str | pathlib.Path) -> None:
                 missing.append(str(n))
         missing_sizes = ", ".join(missing)
         suffix = f" (incomplete or missing: {missing_sizes})" if missing else ""
-        ax.plot(xs, ys, "o-", label=label + suffix, linewidth=1.4)
+        ax.plot(
+            xs,
+            ys,
+            label=label + suffix,
+            linewidth=1.4,
+            marker=markers[index],
+            linestyle=line_styles[index],
+            markerfacecolor="none",
+            markersize=7,
+        )
     ax.set_yscale("log")
     ax.set_xticks(_QUEENS_SIZES)
     ax.set_xlabel("Number of queens")

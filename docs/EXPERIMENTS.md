@@ -51,3 +51,15 @@ Sudoku givens are singleton domains but are still assigned by the search; no
 hidden preprocessing is performed. The full-queue MAC implementation favors a
 simple reproducible reference over optimized propagation. Counters are operational
 measures for this implementation, not machine-independent instruction counts.
+
+## Recorded plotting environment
+
+The measured trials used source revision `de85582`. Visual review then refined
+only the plotting layout: explicit room for timeout marks and count labels, a
+configuration key, and distinct markers for overlapping curves. The original
+measurement manifest remains unchanged; e1_plot_metadata.json records the rendered
+source hash separately.
+
+This host returned a malformed macOS system-font inventory. Plotting was rerun
+from the saved CSV with system-font discovery temporarily disabled, using
+Matplotlib's bundled DejaVu Sans font. No solver trial or measurement was changed.

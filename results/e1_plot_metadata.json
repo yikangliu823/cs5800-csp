@@ -1,0 +1,8 @@
+{
+  "measurement_revision": "de85582044751e74cc4ae4e92dee12854cba2179",
+  "renderer_source_sha256": "73bfb122406e40943747b27669bdfe8f07c49c0f1669adf5911328e5d433f9f3",
+  "matplotlib": "3.11.2",
+  "backend": "Agg",
+  "font": "DejaVu Sans",
+  "note": "Plot-only layout refinement after measurement. This host required a temporary system-font-discovery bypass; the bundled font was used. Original CSV and measurement metadata are unchanged."
+}

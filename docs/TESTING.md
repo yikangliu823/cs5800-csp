@@ -29,7 +29,10 @@ python -m unittest discover -s tests -v
 Tests cover known counts, Sudoku uniqueness and constraints, input restoration,
 random-state isolation, callback snapshots and permutation validation, deadline
 semantics, seeded graph generation, model validation and experiment output.
-The detailed current validation outcome is recorded in VALIDATION.md.
+A test-first plotting regression checks that all configuration positions and
+labels fit inside their panels. It is skipped when the optional plotting library
+is absent; a separate continuous-integration job installs that library and runs
+the test. The detailed current outcome is recorded in VALIDATION.md.
 
 ## What these checks do not establish
 

@@ -1,0 +1,23 @@
+{
+  "started_utc": "2026-11-26T08:58:36.541641+00:00",
+  "finished_utc": "2026-11-26T09:00:42.584635+00:00",
+  "python": "3.13.11",
+  "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+  "processor": "arm",
+  "revision": "de85582044751e74cc4ae4e92dee12854cba2179",
+  "source_sha256": {
+    "csp/__init__.py": "1d51983f9fda7cf10aefdc32b42aabb866229f34d310b178ec661cc16c2b1b9f",
+    "csp/csp.py": "d9326196c1f9012f8848e1d06b210c998895c5bddd5d2e0cf96b05eb96654517",
+    "csp/data/sudoku.json": "c79ec799a129842a556a3036e5012370c29da77d38c143fba56b109f387eb799",
+    "csp/experiments/__init__.py": "f67a437b3910b0400486a45167d0001163081e3b8b3f1d6166df4e3a3adf3581",
+    "csp/experiments/e1_ablation.py": "8f2cec92ca6698f12246c7571aae3631adee05436036b4d83ee03edefdf60b8d",
+    "csp/experiments/parity.py": "893437166a06132fac33f0f0b9713b626b720c89a1b6f424e5fd5ddfd3e44592",
+    "csp/problems.py": "0c82468baa13f293e6a6df20477a82d7cd031d848653600b7d79a18a0f746e9e",
+    "csp/solver.py": "a9ce668a71989681b40cc90beb649355e247c9ca4c244f912f364e1a013825fd"
+  },
+  "timeout_seconds": 10.0,
+  "watchdog_grace_seconds": 5,
+  "seed": 0,
+  "count_all": false,
+  "repetitions": 1
+}
