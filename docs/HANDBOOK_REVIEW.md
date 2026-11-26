@@ -92,7 +92,7 @@ timings remain. Known solution counts are still verification targets.
 All four named authors share one centered affiliation block, following the
 IEEE conference template convention for authors from the same organization.
 Their names and order remain as supplied. The block identifies Northeastern
-University's Oakland campus and includes 5000 MacArthur Boulevard, Oakland,
+University Oakland and includes 5000 MacArthur Boulevard, Oakland,
 CA 94613, USA. The address matches the university's
 [official campus contact page](https://oakland.northeastern.edu/about/contact-us/).
 
