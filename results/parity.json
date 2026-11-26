@@ -1,0 +1,1076 @@
+[
+  {
+    "instance": "australia",
+    "variables": [
+      "WA",
+      "NT",
+      "Q",
+      "SA",
+      "NSW",
+      "V",
+      "T"
+    ],
+    "domains": {
+      "WA": [
+        0,
+        1,
+        2
+      ],
+      "NT": [
+        0,
+        1,
+        2
+      ],
+      "Q": [
+        0,
+        1,
+        2
+      ],
+      "SA": [
+        0,
+        1,
+        2
+      ],
+      "NSW": [
+        0,
+        1,
+        2
+      ],
+      "V": [
+        0,
+        1,
+        2
+      ],
+      "T": [
+        0,
+        1,
+        2
+      ]
+    },
+    "neighbors": {
+      "WA": [
+        "NT",
+        "SA"
+      ],
+      "NT": [
+        "WA",
+        "Q",
+        "SA"
+      ],
+      "Q": [
+        "NT",
+        "SA",
+        "NSW"
+      ],
+      "SA": [
+        "WA",
+        "NT",
+        "Q",
+        "NSW",
+        "V"
+      ],
+      "NSW": [
+        "Q",
+        "SA",
+        "V"
+      ],
+      "V": [
+        "SA",
+        "NSW"
+      ],
+      "T": []
+    },
+    "constraint": "different",
+    "configs": {
+      "C0": {
+        "select": "static",
+        "order": "static",
+        "infer": "none"
+      },
+      "C1": {
+        "select": "mrv",
+        "order": "static",
+        "infer": "none"
+      },
+      "C2": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "none"
+      },
+      "C3": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "fc"
+      },
+      "C4": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "mac"
+      },
+      "C5": {
+        "select": "mrv+degree",
+        "order": "lcv",
+        "infer": "mac"
+      }
+    },
+    "results": {
+      "C0": {
+        "solved": true,
+        "solution": {
+          "WA": 0,
+          "NT": 1,
+          "Q": 0,
+          "SA": 2,
+          "NSW": 1,
+          "V": 0,
+          "T": 0
+        },
+        "backtracks": 0,
+        "assignments": 11,
+        "constraint_checks": 11,
+        "values_pruned": 0,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C1": {
+        "solved": true,
+        "solution": {
+          "WA": 0,
+          "NT": 1,
+          "SA": 2,
+          "Q": 0,
+          "NSW": 1,
+          "V": 0,
+          "T": 0
+        },
+        "backtracks": 0,
+        "assignments": 11,
+        "constraint_checks": 95,
+        "values_pruned": 0,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C2": {
+        "solved": true,
+        "solution": {
+          "SA": 0,
+          "NT": 1,
+          "Q": 2,
+          "NSW": 1,
+          "WA": 2,
+          "V": 2,
+          "T": 0
+        },
+        "backtracks": 0,
+        "assignments": 15,
+        "constraint_checks": 99,
+        "values_pruned": 0,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C3": {
+        "solved": true,
+        "solution": {
+          "SA": 0,
+          "NT": 1,
+          "Q": 2,
+          "NSW": 1,
+          "WA": 2,
+          "V": 2,
+          "T": 0
+        },
+        "backtracks": 0,
+        "assignments": 7,
+        "constraint_checks": 92,
+        "values_pruned": 9,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C4": {
+        "solved": true,
+        "solution": {
+          "SA": 0,
+          "NT": 1,
+          "NSW": 1,
+          "WA": 2,
+          "Q": 2,
+          "V": 2,
+          "T": 0
+        },
+        "backtracks": 0,
+        "assignments": 7,
+        "constraint_checks": 244,
+        "values_pruned": 9,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C5": {
+        "solved": true,
+        "solution": {
+          "SA": 0,
+          "NT": 1,
+          "NSW": 1,
+          "WA": 2,
+          "Q": 2,
+          "V": 2,
+          "T": 0
+        },
+        "backtracks": 0,
+        "assignments": 7,
+        "constraint_checks": 299,
+        "values_pruned": 9,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      }
+    }
+  },
+  {
+    "instance": "nqueens8",
+    "variables": [
+      "Q0",
+      "Q1",
+      "Q2",
+      "Q3",
+      "Q4",
+      "Q5",
+      "Q6",
+      "Q7"
+    ],
+    "domains": {
+      "Q0": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "Q1": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "Q2": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "Q3": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "Q4": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "Q5": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "Q6": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "Q7": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ]
+    },
+    "neighbors": {
+      "Q0": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6",
+        "Q7"
+      ],
+      "Q1": [
+        "Q0",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6",
+        "Q7"
+      ],
+      "Q2": [
+        "Q0",
+        "Q1",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6",
+        "Q7"
+      ],
+      "Q3": [
+        "Q0",
+        "Q1",
+        "Q2",
+        "Q4",
+        "Q5",
+        "Q6",
+        "Q7"
+      ],
+      "Q4": [
+        "Q0",
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q5",
+        "Q6",
+        "Q7"
+      ],
+      "Q5": [
+        "Q0",
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q6",
+        "Q7"
+      ],
+      "Q6": [
+        "Q0",
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q7"
+      ],
+      "Q7": [
+        "Q0",
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6"
+      ]
+    },
+    "constraint": "queens",
+    "configs": {
+      "C0": {
+        "select": "static",
+        "order": "static",
+        "infer": "none"
+      },
+      "C1": {
+        "select": "mrv",
+        "order": "static",
+        "infer": "none"
+      },
+      "C2": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "none"
+      },
+      "C3": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "fc"
+      },
+      "C4": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "mac"
+      },
+      "C5": {
+        "select": "mrv+degree",
+        "order": "lcv",
+        "infer": "mac"
+      }
+    },
+    "results": {
+      "C0": {
+        "solved": true,
+        "solution": {
+          "Q0": 0,
+          "Q1": 4,
+          "Q2": 7,
+          "Q3": 5,
+          "Q4": 2,
+          "Q5": 6,
+          "Q6": 1,
+          "Q7": 3
+        },
+        "backtracks": 105,
+        "assignments": 876,
+        "constraint_checks": 876,
+        "values_pruned": 0,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C1": {
+        "solved": true,
+        "solution": {
+          "Q0": 0,
+          "Q1": 4,
+          "Q2": 7,
+          "Q3": 5,
+          "Q6": 1,
+          "Q4": 2,
+          "Q5": 6,
+          "Q7": 3
+        },
+        "backtracks": 67,
+        "assignments": 572,
+        "constraint_checks": 2628,
+        "values_pruned": 0,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C2": {
+        "solved": true,
+        "solution": {
+          "Q0": 0,
+          "Q1": 4,
+          "Q2": 7,
+          "Q3": 5,
+          "Q6": 1,
+          "Q4": 2,
+          "Q5": 6,
+          "Q7": 3
+        },
+        "backtracks": 67,
+        "assignments": 572,
+        "constraint_checks": 2628,
+        "values_pruned": 0,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C3": {
+        "solved": true,
+        "solution": {
+          "Q0": 0,
+          "Q1": 4,
+          "Q2": 7,
+          "Q3": 5,
+          "Q6": 1,
+          "Q4": 2,
+          "Q5": 6,
+          "Q7": 3
+        },
+        "backtracks": 44,
+        "assignments": 75,
+        "constraint_checks": 1385,
+        "values_pruned": 291,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C4": {
+        "solved": true,
+        "solution": {
+          "Q0": 0,
+          "Q1": 4,
+          "Q2": 7,
+          "Q3": 5,
+          "Q4": 2,
+          "Q5": 6,
+          "Q6": 1,
+          "Q7": 3
+        },
+        "backtracks": 2,
+        "assignments": 20,
+        "constraint_checks": 4434,
+        "values_pruned": 222,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C5": {
+        "solved": true,
+        "solution": {
+          "Q0": 0,
+          "Q1": 5,
+          "Q2": 7,
+          "Q3": 2,
+          "Q4": 6,
+          "Q5": 3,
+          "Q6": 1,
+          "Q7": 4
+        },
+        "backtracks": 1,
+        "assignments": 14,
+        "constraint_checks": 3962,
+        "values_pruned": 117,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      }
+    }
+  },
+  {
+    "instance": "triangle2",
+    "variables": [
+      "A",
+      "B",
+      "C"
+    ],
+    "domains": {
+      "A": [
+        0,
+        1
+      ],
+      "B": [
+        0,
+        1
+      ],
+      "C": [
+        0,
+        1
+      ]
+    },
+    "neighbors": {
+      "A": [
+        "B",
+        "C"
+      ],
+      "B": [
+        "A",
+        "C"
+      ],
+      "C": [
+        "A",
+        "B"
+      ]
+    },
+    "constraint": "different",
+    "configs": {
+      "C0": {
+        "select": "static",
+        "order": "static",
+        "infer": "none"
+      },
+      "C1": {
+        "select": "mrv",
+        "order": "static",
+        "infer": "none"
+      },
+      "C2": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "none"
+      },
+      "C3": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "fc"
+      },
+      "C4": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "mac"
+      },
+      "C5": {
+        "select": "mrv+degree",
+        "order": "lcv",
+        "infer": "mac"
+      }
+    },
+    "results": {
+      "C0": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 5,
+        "assignments": 10,
+        "constraint_checks": 10,
+        "values_pruned": 0,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C1": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 5,
+        "assignments": 10,
+        "constraint_checks": 28,
+        "values_pruned": 0,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C2": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 5,
+        "assignments": 10,
+        "constraint_checks": 28,
+        "values_pruned": 0,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C3": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 3,
+        "assignments": 4,
+        "constraint_checks": 24,
+        "values_pruned": 6,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C4": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 1,
+        "assignments": 2,
+        "constraint_checks": 27,
+        "values_pruned": 6,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C5": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 1,
+        "assignments": 2,
+        "constraint_checks": 35,
+        "values_pruned": 6,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      }
+    }
+  },
+  {
+    "instance": "k4",
+    "variables": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "domains": {
+      "A": [
+        0,
+        1,
+        2
+      ],
+      "B": [
+        0,
+        1,
+        2
+      ],
+      "C": [
+        0,
+        1,
+        2
+      ],
+      "D": [
+        0,
+        1,
+        2
+      ]
+    },
+    "neighbors": {
+      "A": [
+        "B",
+        "C",
+        "D"
+      ],
+      "B": [
+        "A",
+        "C",
+        "D"
+      ],
+      "C": [
+        "A",
+        "B",
+        "D"
+      ],
+      "D": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "constraint": "different",
+    "configs": {
+      "C0": {
+        "select": "static",
+        "order": "static",
+        "infer": "none"
+      },
+      "C1": {
+        "select": "mrv",
+        "order": "static",
+        "infer": "none"
+      },
+      "C2": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "none"
+      },
+      "C3": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "fc"
+      },
+      "C4": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "mac"
+      },
+      "C5": {
+        "select": "mrv+degree",
+        "order": "lcv",
+        "infer": "mac"
+      }
+    },
+    "results": {
+      "C0": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 16,
+        "assignments": 48,
+        "constraint_checks": 48,
+        "values_pruned": 0,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C1": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 16,
+        "assignments": 48,
+        "constraint_checks": 141,
+        "values_pruned": 0,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C2": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 16,
+        "assignments": 48,
+        "constraint_checks": 141,
+        "values_pruned": 0,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C3": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 10,
+        "assignments": 15,
+        "constraint_checks": 114,
+        "values_pruned": 27,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C4": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 4,
+        "assignments": 9,
+        "constraint_checks": 261,
+        "values_pruned": 27,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C5": {
+        "solved": false,
+        "solution": null,
+        "backtracks": 4,
+        "assignments": 9,
+        "constraint_checks": 312,
+        "values_pruned": 27,
+        "solution_count": 0,
+        "status": "unsatisfiable",
+        "complete": true,
+        "orderer_calls": 0
+      }
+    }
+  },
+  {
+    "instance": "random_5_6_3_7",
+    "variables": [
+      "v0",
+      "v1",
+      "v2",
+      "v3",
+      "v4"
+    ],
+    "domains": {
+      "v0": [
+        0,
+        1,
+        2
+      ],
+      "v1": [
+        0,
+        1,
+        2
+      ],
+      "v2": [
+        0,
+        1,
+        2
+      ],
+      "v3": [
+        0,
+        1,
+        2
+      ],
+      "v4": [
+        0,
+        1,
+        2
+      ]
+    },
+    "neighbors": {
+      "v0": [
+        "v1",
+        "v3"
+      ],
+      "v1": [
+        "v0",
+        "v3",
+        "v4"
+      ],
+      "v2": [
+        "v3"
+      ],
+      "v3": [
+        "v0",
+        "v1",
+        "v2",
+        "v4"
+      ],
+      "v4": [
+        "v1",
+        "v3"
+      ]
+    },
+    "constraint": "different",
+    "configs": {
+      "C0": {
+        "select": "static",
+        "order": "static",
+        "infer": "none"
+      },
+      "C1": {
+        "select": "mrv",
+        "order": "static",
+        "infer": "none"
+      },
+      "C2": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "none"
+      },
+      "C3": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "fc"
+      },
+      "C4": {
+        "select": "mrv+degree",
+        "order": "static",
+        "infer": "mac"
+      },
+      "C5": {
+        "select": "mrv+degree",
+        "order": "lcv",
+        "infer": "mac"
+      }
+    },
+    "results": {
+      "C0": {
+        "solved": true,
+        "solution": {
+          "v0": 0,
+          "v1": 1,
+          "v2": 0,
+          "v3": 2,
+          "v4": 0
+        },
+        "backtracks": 0,
+        "assignments": 8,
+        "constraint_checks": 8,
+        "values_pruned": 0,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C1": {
+        "solved": true,
+        "solution": {
+          "v0": 0,
+          "v1": 1,
+          "v3": 2,
+          "v4": 0,
+          "v2": 0
+        },
+        "backtracks": 0,
+        "assignments": 8,
+        "constraint_checks": 53,
+        "values_pruned": 0,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C2": {
+        "solved": true,
+        "solution": {
+          "v3": 0,
+          "v1": 1,
+          "v0": 2,
+          "v4": 2,
+          "v2": 1
+        },
+        "backtracks": 0,
+        "assignments": 11,
+        "constraint_checks": 56,
+        "values_pruned": 0,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C3": {
+        "solved": true,
+        "solution": {
+          "v3": 0,
+          "v1": 1,
+          "v0": 2,
+          "v4": 2,
+          "v2": 1
+        },
+        "backtracks": 0,
+        "assignments": 5,
+        "constraint_checks": 53,
+        "values_pruned": 6,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C4": {
+        "solved": true,
+        "solution": {
+          "v3": 0,
+          "v1": 1,
+          "v0": 2,
+          "v4": 2,
+          "v2": 1
+        },
+        "backtracks": 0,
+        "assignments": 5,
+        "constraint_checks": 129,
+        "values_pruned": 6,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      },
+      "C5": {
+        "solved": true,
+        "solution": {
+          "v3": 0,
+          "v1": 1,
+          "v0": 2,
+          "v4": 2,
+          "v2": 1
+        },
+        "backtracks": 0,
+        "assignments": 5,
+        "constraint_checks": 173,
+        "values_pruned": 6,
+        "solution_count": 1,
+        "status": "solved",
+        "complete": true,
+        "orderer_calls": 0
+      }
+    }
+  }
+]
