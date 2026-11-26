@@ -2,6 +2,8 @@
 
 <p align="center">Mengyuan Ding, Yanshi Liu, Yikang Liu, Bolin Zeng</p>
 
+<p align="center">Northeastern University, Oakland Campus<br>5000 MacArthur Boulevard<br>Oakland, CA 94613, USA</p>
+
 ## I. Problem, Input, and Output
 
 A constraint satisfaction problem (CSP) asks for values that satisfy all constraints
