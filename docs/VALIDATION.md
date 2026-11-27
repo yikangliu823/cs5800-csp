@@ -29,8 +29,9 @@ structural validation outside the search counters.
 
 ## Remaining group checks
 
-B must verify the actual JavaScript implementation against the fixtures. C must
-supply the independent checker and external solver comparison. D must run and
-retain the direct-response and ordering experiments. These checks have not been
-claimed on their behalf. The original course files still need a final wording and
-deadline check; the group task sheet was available in full.
+B must verify the actual JavaScript implementation against the fixtures. D must
+run and retain the direct-response and ordering experiments. These checks have
+not been claimed on their behalf. C's independent checker, known-answer table
+and external solver comparison are recorded in [CHECKER.md](CHECKER.md). The
+original course files still need a final wording and deadline check; the group
+task sheet was available in full.

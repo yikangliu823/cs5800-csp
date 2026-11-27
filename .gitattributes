@@ -1,0 +1,2 @@
+# Keep result tables byte-identical across platforms and reruns.
+*.csv text eol=lf

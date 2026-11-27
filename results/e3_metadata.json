@@ -1,0 +1,14 @@
+{
+  "started_utc": "2026-11-27T00:07:58.905782+00:00",
+  "finished_utc": "2026-11-27T00:07:58.949058+00:00",
+  "python": "3.13.2",
+  "platform": "Linux-6.17.0-35-generic-x86_64-with-glibc2.39",
+  "seed": 0,
+  "source_sha256": {
+    "csp/csp.py": "d9326196c1f9012f8848e1d06b210c998895c5bddd5d2e0cf96b05eb96654517",
+    "csp/solver.py": "a9ce668a71989681b40cc90beb649355e247c9ca4c244f912f364e1a013825fd",
+    "csp/problems.py": "0c82468baa13f293e6a6df20477a82d7cd031d848653600b7d79a18a0f746e9e",
+    "csp/checker.py": "ea614329d3f2ec3dd6c6414259338de325c95b5aaa56708490f42073f13d7488",
+    "csp/experiments/e3_edges.py": "c7d96936da9465b52eb72c7eef12360a536f882113f5252605cc47eac18edee7"
+  }
+}
