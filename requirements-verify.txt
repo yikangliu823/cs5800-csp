@@ -1,0 +1,6 @@
+# Optional external solvers for csp.checker layer 3 and the known-answer table.
+# The solver core, the demo and the default test run do not need them.
+# Never install python-constraint2 beside python-constraint: both provide
+# the package `constraint`.
+ortools==9.15.6755
+python-constraint==1.4.0

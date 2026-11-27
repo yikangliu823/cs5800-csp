@@ -1,0 +1,5 @@
+instance,n,domain_values,values_pruned,constraint_checks,arc_consistent,reference_count,verified
+triangle2,3,6,0,18,True,0,True
+k4,4,12,0,48,True,0,True
+australia,7,21,0,72,True,18,True
+australia2,7,14,0,54,True,0,True

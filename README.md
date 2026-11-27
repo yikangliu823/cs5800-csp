@@ -53,6 +53,7 @@ Timeouts are incomplete observations, not unsatisfiability proofs.
 
 - [API and counting contract](docs/API.md): exact ordering, counters, timeout semantics and callback signature.
 - [Member integration guide](docs/INTEGRATION.md): separate entry points for B, C and D.
+- [Independent checker and E3](docs/CHECKER.md): verification layers, known-answer table, edge-case protocol and results.
 - [Requirements and adjustments](docs/REQUIREMENTS.md): scope, compatible additions and unresolved course details.
 - [Dataset provenance](docs/DATA.md): fixed puzzle IDs and map conventions.
 - [Experiment protocol](docs/EXPERIMENTS.md): reproducibility and interpretation.
