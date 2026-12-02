@@ -303,6 +303,8 @@ def run(
                 "model": client.model,
                 "provider": client.provider,
                 "temperature": client.temperature,
+                "effort": getattr(client, "effort", None),
+                "restricted": getattr(client, "restricted", None),
                 "repeats": repeats,
                 "truth_source": "results/known_answers.md",
                 "instances": {spec.key: spec.source for spec in specs},
@@ -348,11 +350,8 @@ def summarize(rows: Sequence[Mapping[str, object]]) -> str:
 def main() -> None:
     """Parse the run configuration, call the model and print the summary."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="")
-    parser.add_argument("--provider", default="anthropic", choices=["anthropic", "openai"])
+    _llm.add_client_arguments(parser)
     parser.add_argument("--repeats", type=int, default=5)
-    parser.add_argument("--temperature", type=float, default=0.0)
-    parser.add_argument("--timeout", type=float, default=60.0)
     parser.add_argument("--output", type=pathlib.Path, default=pathlib.Path("results"))
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
@@ -360,14 +359,9 @@ def main() -> None:
         client: object = _DryClient()
         repeats = 1
     else:
-        if not args.model:
+        if args.provider != "claude-code" and not args.model:
             parser.error("--model is required for a live run")
-        client = _llm.Client(
-            args.model,
-            provider=args.provider,
-            temperature=args.temperature,
-            timeout=args.timeout,
-        )
+        client = _llm.build_client(args)
         repeats = args.repeats
     rows = run(client, args.output, repeats)
     print(summarize(rows))

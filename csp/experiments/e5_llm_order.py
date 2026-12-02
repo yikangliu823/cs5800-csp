@@ -382,6 +382,8 @@ def run(
             {
                 "model": client.model,
                 "provider": client.provider,
+                "effort": getattr(client, "effort", None),
+                "restricted": getattr(client, "restricted", None),
                 "select": SELECT,
                 "infer": INFER,
                 "random_seeds": list(RANDOM_SEEDS),
@@ -458,12 +460,7 @@ def summarize(rows: Sequence[Mapping], sidecar: Sequence[Mapping]) -> str:
 def main() -> None:
     """Probe, dry-run or execute E5, then print the comparison table."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", default="")
-    parser.add_argument(
-        "--provider", default="anthropic", choices=["anthropic", "openai"]
-    )
-    parser.add_argument("--temperature", type=float, default=0.0)
-    parser.add_argument("--timeout", type=float, default=30.0)
+    _llm.add_client_arguments(parser)
     parser.add_argument("--max-calls", type=int, default=150)
     parser.add_argument(
         "--output", type=pathlib.Path, default=pathlib.Path("results")
@@ -483,15 +480,9 @@ def main() -> None:
     if args.dry_run:
         client: object = _llm.StubClient({}, default='{"order": []}')
     else:
-        if not args.model:
+        if args.provider != "claude-code" and not args.model:
             parser.error("--model is required for a live run")
-        client = _llm.Client(
-            args.model,
-            provider=args.provider,
-            temperature=args.temperature,
-            timeout=args.timeout,
-            max_tokens=512,
-        )
+        client = _llm.build_client(args)
     rows, sidecar = run(client, args.output, max_calls=args.max_calls)
     print(summarize(rows, sidecar))
     print(f"\n{len(rows)} solves -> {args.output / 'e5.csv'}")
