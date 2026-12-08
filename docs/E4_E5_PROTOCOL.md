@@ -45,6 +45,25 @@ E5 and five repetitions for E4 cannot estimate a distribution.
 
 Five repetitions per instance, 40 calls.
 
+Six families were added afterwards, each with five repetitions per
+instance. All are 3-colourings of random graphs.
+
+| family | what it holds | instances | calls |
+| --- | --- | ---: | ---: |
+| textbook | the eight instances above | 8 | 40 |
+| random | 10 vertices, 17 edges | 8 | 40 |
+| nocert | 11 vertices, 20 or 21 edges, no K4 | 11 | 55 |
+| k4pair | the five unsatisfiable nocert graphs, each unchanged, with an edge that completes a K4, and with a control edge | 15 | 75 |
+| scale | 16 to 64 vertices at the edge density where half the graphs are colourable, no K4 | 30 | 150 |
+| xl | 96 and 128 vertices, chosen by the rule of scale | 12 | 60 |
+| twin | thirteen unsatisfiable scale graphs, each without the one edge whose removal makes it colourable | 13 | 65 |
+
+The unchanged k4pair graphs are the five unsatisfiable nocert graphs again,
+so the 97 entries are 92 distinct problems and those five were asked ten
+times. A twin is satisfiable and differs from a graph the model calls
+unsatisfiable by one line of the prompt. `docs/E6_MECHANISM.md` says why
+k4pair exists and `docs/E7_SCALING.md` why scale, xl and twin do.
+
 ### Ground truth
 
 Truth is settled before any model call and never taken from the model. It is not
@@ -140,6 +159,12 @@ overlap.
 | `false_unsat` | claimed unsatisfiable on a satisfiable instance |
 | `correct_solution` | claimed satisfiable and `checker.verify` accepts |
 | `invalid_solution` | claimed satisfiable and `checker.verify` rejects |
+| `no_answer` | nothing recoverable, and the reply was cut off at the token cap |
+
+`no_answer` was added with the scale arm and replaces `unparseable` only when
+the provider reports that the token cap ended the reply. A model that spends
+its whole allowance reasoning has not given a wrong answer, and counting it as
+one would let the cap, which is this protocol's choice, decide the error rate.
 
 `invalid_solution` rows also carry the violation kinds `checker.violations`
 returned, drawn from `format`, `missing`, `unknown`, `domain` and `constraint`.
@@ -148,6 +173,66 @@ These are C's names, not new ones, so E4 and the known-answer tables agree.
 `false_sat` is the headline number. It is the case where the model produced
 confident, well-formed, entirely wrong output, and no amount of reading the
 answer would reveal it: only the verifier does.
+
+### What E4 found
+
+The question has two halves, and both have a number. Over the seven
+families, 485 calls: on satisfiable instances the model returned an
+assignment that the checker accepts in 228 of 245 calls (93.1%, 95% interval
+89.2% to 95.6%). On unsatisfiable instances it asserted a solution in 4 of
+240 calls (1.7%, 0.6% to 4.2%). Eight calls, all at 128 vertices, ended
+without an answer.
+
+| family | calls | wrong answer | no answer | false_unsat | false_sat | invalid_solution |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| textbook, corrected run | 40 | 0 | 0 | 0 | 0 | 0 |
+| random | 40 | 0 | 0 | 0 | 0 | 0 |
+| nocert | 55 | 0 | 0 | 0 | 0 | 0 |
+| k4pair | 75 | 0 | 0 | 0 | 0 | 0 |
+| scale | 150 | 10 | 0 | 4 | 4 | 2 |
+| twin | 65 | 3 | 0 | 2 | 0 | 1 |
+| xl | 60 | 5 | 8 | 1 | 0 | 4 |
+
+Against the expectations. Accuracy does fall with size, though not smoothly:
+of 30 calls on the graphs of scale and xl, 0, 1, 3, 1, 5, 1 and 12 were not
+right at 16, 24, 32, 48, 64, 96 and 128 vertices. The model did assert a
+solution for instances that have none, four times, but only at 32 and 64
+vertices and never in the 135 calls on unsatisfiable instances of up to 11
+vertices. The eleven assignments that the checker rejected break one
+constraint in nine cases and two in two; none has a domain or
+missing-variable error. No reply was unparseable. Eight were cut off, all at
+128 vertices, where the reasoning used up the allowance of 16384 tokens.
+
+The checker exposes 11 of the 18 wrong answers, the ones that came with an
+assignment. The other 7 are a bare "unsatisfiable" on a satisfiable
+instance, which only a complete search can contradict.
+
+The errors are not attached to instances. Of the 97 instances 15 drew a call
+that was not right, and only two, both at 128 vertices, are left without a
+right majority of their five calls. How hard an instance is for a solver
+does not predict an error.
+
+An "unsatisfiable" is not a guess. For the 13 unsatisfiable scale graphs
+that have a twin the model said it in 61 of 65 calls, and for the twins in 2
+of 65. What a correct verdict costs follows the size of the smallest
+uncolourable subgraph: a few hundred tokens up to 64 vertices, where it has
+at most 38 edges, and 4000 to 10600 at 96 and 128, where it has 70 to 138.
+
+### A fault in the Sudoku prompt, and the corrected run
+
+The prompt says "Dots are blanks", and as first run it printed the blanks as
+zeros, because that is how the grids are stored. Read literally, a zero is a
+given digit outside 1 to 4 and the puzzle has no solution. This touched the
+10 calls on `sudoku4` and `sudoku_easy1`. Nine of them returned the right
+grid and one `sudoku4` call answered "unsatisfiable", which may have been a
+mistake or a literal reading.
+
+The prompt now prints dots, and the textbook family was run again on
+2026-12-05 into `results/e4_textbook_fix`: 40 calls, 40 right, both Sudokus
+5 of 5. The other six prompts of the family are unchanged, and those
+instances were right in every call of both runs. The figures above take the
+textbook family from the corrected run. The first run's 40 textbook calls
+stay in `results/e4.csv` as they were made and are not counted.
 
 ## E5 design
 
@@ -216,8 +301,14 @@ repair rate is a reported result, and a model that needs constant repair is a
 model that cannot hold a permutation, which is worth stating.
 
 Network deadlines live in the client, as the API doc requires: a solver timeout
-cannot interrupt a blocked callback. On client timeout or transport error the
-callback falls back to canonical order and increments `failures`.
+cannot interrupt a blocked callback. If a call still fails after the client's
+retries, or the `--max-calls` decision limit is reached, the search is
+abandoned and no `llm` row is written. Finishing it in canonical order would put
+static-order decisions inside a row labelled llm. `e5_orderer.csv` records
+`completed=False`, the reason, and the backtracks counted up to that point as a
+lower bound. The first run (`results/e5.csv`) predates this rule and used a
+canonical-order fallback instead; it had no failed call and no limit stop, so
+its numbers are unaffected.
 
 ### Prompt
 
@@ -252,6 +343,64 @@ The same search state recurs often, and an uncached run on `sudoku4` is several
 hundred round trips. Hits and misses are both recorded; the cache changes cost,
 never the ordering a given state receives.
 
+Replies are also stored on disk as they arrive (`e4_cache.jsonl`,
+`e5_cache.jsonl`, `e6_cache.jsonl` in the output directory), keyed on provider,
+model, effort, token cap and the full prompt. Running the same command again
+replays what is stored and pays only for what is missing, so a run that was
+interrupted, or whose limit or `--repeats` is raised afterwards, is not paid
+for twice. A replayed search is the same search: the solver is deterministic
+given the orderings. `--fresh` ignores the store, which is what a second
+independent sample needs.
+
+### Dead ends
+
+Nine decisions in ten of a search on the larger boards lie inside dead
+ends, where every value is tried and fails and no ordering changes a count.
+`--spare-dead-ends` does not put those decisions to the model. The solver
+decides whether a candidate can still reach a solution, and the model is
+never shown it. Replayed in this mode from their stored replies, the 14
+finished searches on boards of 12 to 20 came out count for count as before,
+with 154 decisions asked where 1427 had been. The raw log marks every
+spared decision, and the scorer and the audit each check that none of them
+had a candidate that could reach a solution.
+
+### What E5 found
+
+Over the 89 medium-effort searches, each run to its end:
+
+| boards | searches | against static | against LCV | against the random median |
+| --- | ---: | --- | --- | --- |
+| 6 to 10 | 3 | 3 better | 2 better, 1 tie | 3 better |
+| 12 to 16 | 50 | 45 better, 5 worse | 37 better, 13 worse | 18 better, 32 worse |
+| 17 to 20 | 36 | 31 better, 5 worse | 18 better, 1 tie, 17 worse | 6 better, 30 worse |
+
+Against the expectations. The model's ordering was expected to beat random
+ordering. It did on boards of 6 to 10 and did not on boards of 12 to 20,
+where the 86 searches rank at the 66th percentile of 300 random orders on
+average and the median search needs more backtracks than the median random
+order on 6 boards of 9. It was expected not to beat LCV. By the median
+search it does on 6 of those 9 boards, the ones where LCV itself does
+badly. It beats the canonical order in 79 searches of 89. The cost in time
+is as expected, about five orders of magnitude: a search that puts every
+decision to the model took 9 to 313 calls and 6.5 minutes of model time at
+the median, 28 at most, against a millisecond or two for a random order.
+
+The model works a position out only with 8 or fewer queens left. Its first
+choice at a risky decision was alive 303 times in 317 there and 89 times in
+181 above, which is chance. High in the tree it returns LCV's ordering, and
+the wrong choices made with 9 or more queens left account for 26637 of the
+26832 backtracks. Chance is not enough there, because LCV's path meets more
+risky decisions than a random one and its dead ends are larger: 310
+backtracks a search come from 9 or more queens left, against 64 for a
+random order.
+
+Higher reasoning effort moves that limit up by about two queens and little
+further. Asked at high effort, the model put a live value first at 26 risky
+positions of 30 with 8 to 10 queens left, and at 19 of 31 with 11 to 13,
+where medium effort had 17. The wrong first choices made with 11 or more
+queens left cost 19379 of the 26832 backtracks, all on boards of 17 to 20.
+`docs/E7_SCALING.md` has the runs and the forecasts recorded before each.
+
 ## Run
 
 ```sh
@@ -263,6 +412,48 @@ python -m csp.experiments.e5_llm_order  --model <id> --output results
 Both accept `--dry-run`, which exercises the full pipeline against a stub client
 that returns canonical order and a fixed assignment. The dry run makes no network
 call and must pass before any paid run.
+
+## Figures and tables
+
+```sh
+python -m pip install -r requirements.txt
+python -m csp.experiments.e45_figures --results results
+```
+
+This reads the recorded runs, calls no model, and writes
+`results/e5_llm_order.png` (backtracks of the 86 medium searches beside the
+baselines, and the share of live first values by queens left),
+`results/e4_llm_direct.png` (outcomes of the direct answers by number of
+variables), `results/e5_summary.csv` (one row per board) and
+`results/e4_summary.csv` (one row per family).
+
+## Audit
+
+`e45_audit` derives the recorded results again by other means. For E4 it
+grades every reply from the prompt and the reply alone, with its own parser,
+solver and checker. For E5 it produces every baseline row again and runs
+every model-ordered search again from the orderings in its raw log, without
+a model call and without the code that ran it. A decision that a run spared
+is checked by a search written for the audit: no candidate there may reach a
+solution.
+
+```sh
+python -m csp.experiments.e45_audit \
+    --e4 results results/nocert results/k4pair results/e4_scale \
+         results/e4_textbook_fix results/e4_twin results/e4_xl \
+    --e5 results results/e5_large results/e5_large_r2 results/e5_top_r1 \
+         results/e5_top_r2 results/e5_held results/e5_held_top \
+         results/e5_large_full results/e5_large_r2_full results/e5_held_full \
+         results/e5_top_r1_full results/e5_held_top_full results/e5_rep{1..8}
+```
+
+On 2026-12-07 it found no difference in 525 E4 replies, 37167 baseline rows,
+126 model-ordered searches and 12851 spared decisions. Some folders hold
+searches again: the three `_full` folders the 14 medium searches on boards
+of 12 to 20, run to the end, and the two `_top` folders ending in `_full`
+the high-effort replays. The audit shows that the numbers follow from the
+logs. It cannot show that a prompt asked what was meant, and the Sudoku
+fault above was found by reading the prompts.
 
 ## Schemas
 
@@ -297,6 +488,13 @@ E5 compares one base configuration on three small instances, chosen so that the
 cost of calling the model stays affordable. Those instances are too easy to show
 whether learned ordering would pay on instances where ordering actually matters.
 Orderer latency is wall-clock and depends on network conditions on the day.
+
+Neither experiment, as first run, found the size at which the model stops
+working: E4 was wrong once in 210 calls and E5 never backtracked. Both were
+therefore extended to larger instances. `docs/E6_MECHANISM.md` covers what the
+model is doing when its ordering is right, and `docs/E7_SCALING.md` covers the
+larger runs, the predictions recorded before them, and a follow-up that raises
+the reasoning effort in the part of the tree where the wrong choices fall.
 
 Both experiments depend on C's checker and A's solver at a fixed revision, which
 the metadata records. Neither experiment validates the solver: E1 and the
