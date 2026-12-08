@@ -1,0 +1,34 @@
+{
+  "effort": "medium",
+  "instances": {
+    "australia": "18 colorings, derived by hand",
+    "australia2": "odd cycle WA-NT-SA has no 2-coloring",
+    "k4": "K4 needs four colors",
+    "nqueens8": "OEIS A000170: 92",
+    "rand10_17_s0": "exhaustive enumeration of all 3^10 assignments by checker.brute_force_count",
+    "rand10_17_s1": "exhaustive enumeration of all 3^10 assignments by checker.brute_force_count",
+    "rand10_17_s2": "exhaustive enumeration of all 3^10 assignments by checker.brute_force_count",
+    "rand10_17_s3": "exhaustive enumeration of all 3^10 assignments by checker.brute_force_count",
+    "rand10_17_s4": "exhaustive enumeration of all 3^10 assignments by checker.brute_force_count",
+    "rand10_17_s5": "exhaustive enumeration of all 3^10 assignments by checker.brute_force_count",
+    "rand10_17_s6": "exhaustive enumeration of all 3^10 assignments by checker.brute_force_count",
+    "rand10_17_s8": "exhaustive enumeration of all 3^10 assignments by checker.brute_force_count",
+    "sudoku4": "2 solutions by exhaustive enumeration",
+    "sudoku_easy1": "solved grid in Norvig, Solving Every Sudoku Puzzle",
+    "triangle2": "an odd cycle has no 2-coloring",
+    "usa48": "four color theorem"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai",
+  "repeats": 5,
+  "restricted": null,
+  "revision": "1af29ef",
+  "source_sha256": {
+    "csp/checker.py": "ea614329d3f2ec3d",
+    "csp/problems.py": "0c82468baa13f293",
+    "csp/solver.py": "a9ce668a71989681"
+  },
+  "temperature": 0.0,
+  "timestamp": "2026-12-02T07:22:14.218051+00:00",
+  "truth_source": "results/known_answers.md"
+}

@@ -1,0 +1,105 @@
+instance,n,decision,depth,queens_left,prefix,n_candidates,n_alive,solutions_behind,bucket,effort,asked_at_top,fell_back,model_first,model_first_alive,model_first_best,concordance,lcv_first,lcv_first_alive,model_picks_lcv,static_first_alive,dead_tried,cost_backtracks,cost_decisions,repaired,completion_tokens,reasoning_tokens,latency_s
+nqueens12,12,1,0,12,[],12,12,>=1212,>100,medium,False,False,5,True,,,0,True,False,True,[],0,0,False,154,118,5.529
+nqueens12,12,2,1,11,[5],9,9,>=908,>100,medium,False,False,0,True,,,0,True,True,True,[],0,0,False,542,512,9.827
+nqueens13,13,1,0,13,[],13,13,>=1313,>100,medium,False,False,0,True,,,0,True,True,True,[],0,0,False,70,32,3.901
+nqueens13,13,2,1,12,[0],11,11,>=1060,>100,medium,False,False,2,True,,,3,True,False,True,[],0,0,False,213,179,4.75
+nqueens13,13,3,2,11,"[0, 2]",9,9,155,>100,medium,False,False,12,True,False,-0.5556,12,True,True,True,[],0,0,False,1036,1000,15.679
+nqueens14,14,1,0,14,[],14,14,>=1414,>100,medium,False,False,6,True,,,0,True,False,True,[],0,0,False,158,118,7.119
+nqueens14,14,2,1,13,[6],11,11,>=1111,>100,medium,False,False,13,True,,,13,True,True,True,[],0,0,False,314,280,5.467
+nqueens15,15,1,0,15,[],15,15,>=1515,>100,medium,False,False,7,True,,,0,True,False,True,[],0,0,False,150,108,5.361
+nqueens15,15,2,1,14,[7],12,12,>=1212,>100,medium,False,False,0,True,,,0,True,True,True,[],0,0,False,306,270,6.112
+nqueens16,16,1,0,16,[],16,16,>=1616,>100,medium,False,False,7,True,,,0,True,False,True,[],0,0,False,160,116,5.361
+nqueens16,16,2,1,15,[7],13,13,>=1313,>100,medium,False,False,0,True,,,0,True,True,True,[],0,0,False,290,252,5.231
+nqueens13,13,4,3,10,"[0, 2, 12]",7,5,13,6-20,high,True,False,9,True,False,0.7778,5,True,False,False,[],0,0,False,6349,6251,72.333
+nqueens15,15,3,2,13,"[7, 0]",10,10,>=1010,>100,medium,False,False,11,True,,,11,True,True,True,[],0,0,False,1129,1085,13.682
+nqueens14,14,3,2,12,"[6, 13]",9,9,>=909,>100,medium,False,False,2,True,,,2,True,True,True,[],0,0,False,691,655,8.885
+nqueens14,14,4,3,11,"[6, 13, 2]",7,7,338,>100,medium,False,False,0,True,False,-0.2381,0,True,True,True,[],0,0,False,754,722,9.294
+nqueens14,14,5,4,10,"[6, 13, 2, 0]",7,5,20,6-20,high,True,False,12,False,False,0.1,12,False,True,True,[12],216,116,False,3615,3553,40.861
+nqueens15,15,4,3,12,"[7, 0, 11]",8,8,>=808,>100,medium,False,False,14,True,,,14,True,True,True,[],0,0,False,1326,1286,15.645
+nqueens16,16,3,2,14,"[7, 0]",11,11,>=1111,>100,medium,False,False,11,True,,,11,True,True,True,[],0,0,False,718,678,9.076
+nqueens16,16,4,3,13,"[7, 0, 11]",9,9,>=909,>100,medium,False,False,14,True,,,14,True,True,True,[],0,0,False,1215,1173,14.368
+nqueens16,16,5,4,12,"[7, 0, 11, 14]",8,8,>=761,>100,medium,False,False,1,True,,,1,True,True,True,[],0,0,False,1250,1210,15.041
+nqueens16,16,6,5,11,"[7, 0, 11, 14, 1]",7,7,124,>100,medium,False,False,6,True,True,-0.2381,6,True,True,True,[],0,0,False,861,829,11.347
+nqueens15,15,5,4,11,"[7, 0, 11, 14]",8,8,136,>100,medium,False,False,1,True,False,0.1852,1,True,True,True,[],0,0,False,936,902,11.327
+nqueens12,12,3,2,10,"[5, 0]",7,7,119,>100,high,True,False,11,True,False,0.0,11,True,True,True,[],0,0,False,868,836,11.55
+nqueens12,12,4,3,9,"[5, 0, 11]",6,4,8,6-20,high,True,False,6,True,True,0.2308,4,False,False,False,[],0,0,False,7864,7750,89.168
+nqueens12,12,5,4,8,"[5, 0, 11, 6]",4,3,3,1-5,high,True,False,2,True,True,1.0,10,False,False,True,[],0,0,False,3787,3725,44.107
+nqueens12,12,6,5,7,"[5, 0, 11, 6, 2]",2,1,1,1-5,medium,False,False,7,False,False,-1.0,9,True,False,False,[7],9,5,False,264,248,4.518
+nqueens12,12,7,6,6,"[5, 0, 11, 6, 2, 7]",2,0,0,0,medium,False,False,10,False,True,,10,False,True,False,,0,0,False,421,405,7.285
+nqueens12,12,8,7,5,"[5, 0, 11, 6, 2, 7, 10]",4,0,0,0,medium,False,False,8,False,True,,1,False,False,False,,0,0,False,390,370,7.407
+nqueens12,12,9,7,5,"[5, 0, 11, 6, 2, 7, 1]",3,0,0,0,medium,False,False,3,False,True,,3,False,True,False,,0,0,False,231,213,5.623
+nqueens12,12,10,8,4,"[5, 0, 11, 6, 2, 7, 1, 3]",2,0,0,0,medium,False,False,8,False,True,,9,False,False,False,,0,0,False,101,85,2.877
+nqueens12,12,11,8,4,"[5, 0, 11, 6, 2, 7, 1, 4]",2,0,0,0,medium,False,False,8,False,True,,8,False,True,False,,0,0,False,232,216,4.594
+nqueens12,12,12,7,5,"[5, 0, 11, 6, 2, 9, 1]",3,1,1,1-5,medium,False,False,3,True,True,1.0,3,True,True,True,[],0,0,False,328,310,5.793
+nqueens12,12,13,8,4,"[5, 0, 11, 6, 2, 9, 1, 3]",2,1,1,1-5,medium,False,False,8,True,True,1.0,8,True,True,True,[],0,0,False,54,38,1.95
+nqueens16,16,7,6,10,"[7, 0, 11, 14, 1, 6]",6,6,33,21-100,high,True,False,2,True,False,0.0667,2,True,True,True,[],0,0,False,1005,975,13.282
+nqueens16,16,8,7,9,"[7, 0, 11, 14, 1, 6, 2]",5,2,5,1-5,high,True,False,13,True,False,0.7143,12,False,False,False,[],0,0,False,5332,5250,60.272
+nqueens16,16,9,8,8,"[7, 0, 11, 14, 1, 6, 2, 13]",2,1,1,1-5,high,True,False,8,True,True,1.0,10,False,False,True,[],0,0,False,1213,1185,15.134
+nqueens16,16,10,9,7,"[7, 0, 11, 14, 1, 6, 2, 13, 8]",2,1,1,1-5,medium,False,False,12,True,True,1.0,12,True,True,False,[],0,0,False,303,287,4.381
+nqueens16,16,11,10,6,"[7, 0, 11, 14, 1, 6, 2, 13, 8, 12]",3,1,1,1-5,medium,False,False,5,True,True,1.0,15,False,False,False,[],0,0,False,442,424,6.083
+nqueens16,16,12,11,5,"[7, 0, 11, 14, 1, 6, 2, 13, 8, 12, 5]",2,1,1,1-5,medium,False,False,3,True,True,1.0,3,True,True,True,[],0,0,False,91,75,2.128
+nqueens15,15,6,5,10,"[7, 0, 11, 14, 1]",6,6,19,6-20,high,True,False,6,True,False,-0.0769,6,True,True,True,[],0,0,False,4045,3979,47.09
+nqueens15,15,7,6,9,"[7, 0, 11, 14, 1, 6]",6,3,4,1-5,high,True,False,2,True,False,0.8182,9,False,False,True,[],0,0,False,8242,8122,92.634
+nqueens15,15,8,7,8,"[7, 0, 11, 14, 1, 6, 2]",4,1,1,1-5,high,True,False,9,True,True,1.0,12,False,False,False,[],0,0,False,2668,2618,31.067
+nqueens15,15,9,8,7,"[7, 0, 11, 14, 1, 6, 2, 9]",2,1,1,1-5,medium,False,False,12,True,True,1.0,12,True,True,True,[],0,0,False,235,219,4.362
+nqueens15,15,10,10,5,"[7, 0, 11, 14, 1, 6, 2, 9, 12, 3]",3,1,1,1-5,medium,False,False,13,True,True,1.0,13,True,True,False,[],0,0,False,174,156,3.808
+nqueens15,15,11,13,2,"[7, 0, 11, 14, 1, 6, 2, 9, 12, 3, 13, 4, 10]",2,1,1,1-5,medium,False,False,8,True,True,1.0,8,True,True,False,[],0,0,False,10,0,1.082
+nqueens14,14,6,5,9,"[6, 13, 2, 0, 12]",5,0,0,0,high,True,False,7,False,True,,7,False,True,False,,0,0,False,5833,5745,69.023
+nqueens14,14,7,6,8,"[6, 13, 2, 0, 12, 7]",5,0,0,0,high,True,False,1,False,True,,1,False,True,False,,0,0,False,2748,2696,31.624
+nqueens14,14,8,7,7,"[6, 13, 2, 0, 12, 7, 1]",4,0,0,0,medium,False,False,3,False,True,,3,False,True,False,,0,0,False,499,479,9.001
+nqueens14,14,9,8,6,"[6, 13, 2, 0, 12, 7, 1, 3]",2,0,0,0,medium,False,False,11,False,True,,11,False,True,False,,0,0,False,35,19,1.597
+nqueens14,14,10,7,7,"[6, 13, 2, 0, 12, 7, 4]",4,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,298,278,6.121
+nqueens14,14,11,8,6,"[6, 13, 2, 0, 12, 7, 4, 1]",3,0,0,0,medium,False,False,3,False,True,,3,False,True,False,,0,0,False,202,184,4.628
+nqueens14,14,12,9,5,"[6, 13, 2, 0, 12, 7, 4, 1, 3]",2,0,0,0,medium,False,False,10,False,True,,10,False,True,False,,0,0,False,201,185,3.982
+nqueens14,14,13,8,6,"[6, 13, 2, 0, 12, 7, 4, 11]",3,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,140,122,2.777
+nqueens14,14,14,9,5,"[6, 13, 2, 0, 12, 7, 4, 11, 1]",2,0,0,0,medium,False,False,10,False,True,,10,False,True,False,,0,0,False,91,75,2.285
+nqueens14,14,15,9,5,"[6, 13, 2, 0, 12, 7, 4, 11, 3]",2,0,0,0,medium,False,False,10,False,True,,10,False,True,False,,0,0,False,83,67,2.17
+nqueens14,14,16,7,7,"[6, 13, 2, 0, 12, 7, 5]",5,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,1009,981,16.517
+nqueens14,14,17,8,6,"[6, 13, 2, 0, 12, 7, 5, 1]",2,0,0,0,medium,False,False,11,False,True,,11,False,True,False,,0,0,False,95,79,2.404
+nqueens14,14,18,8,6,"[6, 13, 2, 0, 12, 7, 5, 11]",2,0,0,0,medium,False,False,9,False,True,,1,False,False,False,,0,0,False,34,18,1.494
+nqueens14,14,19,9,5,"[6, 13, 2, 0, 12, 7, 5, 11, 9]",2,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,10,0,1.167
+nqueens14,14,20,8,6,"[6, 13, 2, 0, 12, 7, 5, 3]",3,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,326,308,6.388
+nqueens14,14,21,9,5,"[6, 13, 2, 0, 12, 7, 5, 3, 1]",2,0,0,0,medium,False,False,4,False,True,,4,False,True,False,,0,0,False,10,0,1.197
+nqueens14,14,22,10,4,"[6, 13, 2, 0, 12, 7, 5, 3, 1, 4]",2,0,0,0,medium,False,False,11,False,True,,11,False,True,False,,0,0,False,65,49,2.874
+nqueens14,14,23,10,4,"[6, 13, 2, 0, 12, 7, 5, 10, 1, 4]",2,0,0,0,medium,False,False,11,False,True,,11,False,True,False,,0,0,False,46,30,1.455
+nqueens14,14,24,8,6,"[6, 13, 2, 0, 12, 7, 5, 8]",2,0,0,0,medium,False,False,11,False,True,,11,False,True,False,,0,0,False,55,39,1.704
+nqueens14,14,25,9,5,"[6, 13, 2, 0, 12, 7, 5, 8, 11]",2,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,125,109,3.048
+nqueens14,14,26,7,7,"[6, 13, 2, 0, 12, 7, 9]",3,0,0,0,medium,False,False,3,False,True,,1,False,False,False,,0,0,False,694,670,11.45
+nqueens14,14,27,9,5,"[6, 13, 2, 0, 12, 7, 9, 3, 1]",3,0,0,0,medium,False,False,4,False,True,,4,False,True,False,,0,0,False,162,144,3.201
+nqueens14,14,28,10,4,"[6, 13, 2, 0, 12, 7, 9, 3, 1, 4]",2,0,0,0,medium,False,False,8,False,True,,8,False,True,False,,0,0,False,176,160,3.471
+nqueens14,14,29,9,5,"[6, 13, 2, 0, 12, 7, 9, 1, 3]",2,0,0,0,medium,False,False,10,False,True,,10,False,True,False,,0,0,False,152,136,3.882
+nqueens14,14,30,8,6,"[6, 13, 2, 0, 12, 7, 9, 11]",2,0,0,0,medium,False,False,3,False,True,,3,False,True,False,,0,0,False,111,95,2.507
+nqueens14,14,31,7,7,"[6, 13, 2, 0, 12, 7, 11]",3,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,622,598,9.011
+nqueens14,14,32,8,6,"[6, 13, 2, 0, 12, 7, 11, 8]",2,0,0,0,medium,False,False,3,False,True,,3,False,True,False,,0,0,False,151,135,3.686
+nqueens14,14,33,9,5,"[6, 13, 2, 0, 12, 7, 11, 3, 1]",2,0,0,0,medium,False,False,4,False,True,,4,False,True,False,,0,0,False,10,0,1.423
+nqueens14,14,34,10,4,"[6, 13, 2, 0, 12, 7, 11, 3, 1, 4]",2,0,0,0,medium,False,False,9,False,True,,9,False,True,False,,0,0,False,101,85,3.108
+nqueens13,13,5,4,9,"[0, 2, 12, 9]",5,2,2,1-5,high,True,False,6,True,True,1.0,6,True,True,False,[],0,0,False,9858,9728,112.926
+nqueens14,14,35,6,8,"[6, 13, 2, 0, 12, 3]",5,0,0,0,high,True,False,1,False,True,,1,False,True,False,,0,0,False,2069,2029,25.062
+nqueens14,14,36,7,7,"[6, 13, 2, 0, 12, 3, 1]",3,0,0,0,medium,False,False,8,False,True,,8,False,True,False,,0,0,False,496,478,7.917
+nqueens14,14,37,8,6,"[6, 13, 2, 0, 12, 3, 1, 8]",3,0,0,0,medium,False,False,4,False,True,,4,False,True,False,,0,0,False,290,272,6.044
+nqueens14,14,38,8,6,"[6, 13, 2, 0, 12, 3, 1, 10]",2,0,0,0,medium,False,False,4,False,True,,4,False,True,False,,0,0,False,128,112,3.147
+nqueens14,14,39,8,6,"[6, 13, 2, 0, 12, 3, 1, 11]",3,0,0,0,medium,False,False,4,False,True,,4,False,True,False,,0,0,False,190,172,4.611
+nqueens14,14,40,9,5,"[6, 13, 2, 0, 12, 3, 1, 11, 4]",2,0,0,0,medium,False,False,8,False,True,,10,False,False,False,,0,0,False,140,124,3.195
+nqueens14,14,41,7,7,"[6, 13, 2, 0, 12, 3, 5]",3,0,0,0,medium,False,False,10,False,True,,10,False,True,False,,0,0,False,414,396,7.613
+nqueens14,14,42,8,6,"[6, 13, 2, 0, 12, 3, 5, 10]",2,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,206,190,3.848
+nqueens14,14,43,9,5,"[6, 13, 2, 0, 12, 3, 5, 10, 1]",2,0,0,0,medium,False,False,4,False,True,,4,False,True,False,,0,0,False,10,0,1.137
+nqueens14,14,44,8,6,"[6, 13, 2, 0, 12, 3, 9, 11]",2,0,0,0,medium,False,False,4,False,True,,4,False,True,False,,0,0,False,10,0,1.133
+nqueens14,14,45,9,5,"[6, 13, 2, 0, 12, 3, 9, 11, 4]",3,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,199,181,4.106
+nqueens14,14,46,7,7,"[6, 13, 2, 0, 12, 3, 7]",2,0,0,0,medium,False,False,11,False,True,,11,False,True,False,,0,0,False,158,142,3.004
+nqueens14,14,47,8,6,"[6, 13, 2, 0, 12, 3, 7, 11]",2,0,0,0,medium,False,False,4,False,True,,1,False,False,False,,0,0,False,207,191,3.892
+nqueens14,14,48,9,5,"[6, 13, 2, 0, 12, 3, 7, 11, 4]",2,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,70,54,1.764
+nqueens14,14,49,10,4,"[6, 13, 2, 0, 12, 3, 7, 11, 4, 1]",2,0,0,0,medium,False,False,9,False,True,,9,False,True,False,,0,0,False,166,150,3.783
+nqueens14,14,50,8,6,"[6, 13, 2, 0, 12, 3, 7, 10]",2,0,0,0,medium,False,False,4,False,True,,1,False,False,False,,0,0,False,44,28,1.813
+nqueens14,14,51,8,6,"[6, 13, 2, 0, 12, 3, 11, 8]",3,0,0,0,medium,False,False,10,False,True,,10,False,True,False,,0,0,False,302,284,5.914
+nqueens14,14,52,9,5,"[6, 13, 2, 0, 12, 3, 11, 8, 10]",2,0,0,0,medium,False,False,4,False,True,,4,False,True,False,,0,0,False,10,0,0.878
+nqueens13,13,6,5,8,"[0, 2, 12, 9, 6]",5,1,1,1-5,high,True,False,3,True,True,1.0,1,False,False,False,[],0,0,False,2773,2721,31.928
+nqueens14,14,53,6,8,"[6, 13, 2, 0, 12, 4]",4,0,0,0,high,True,False,9,False,True,,9,False,True,False,,0,0,False,1859,1821,21.576
+nqueens14,14,54,7,7,"[6, 13, 2, 0, 12, 4, 9]",4,0,0,0,medium,False,False,3,False,True,,1,False,False,False,,0,0,False,561,535,8.071
+nqueens14,14,55,8,6,"[6, 13, 2, 0, 12, 4, 9, 1]",2,0,0,0,medium,False,False,3,False,True,,3,False,True,False,,0,0,False,33,17,1.888
+nqueens14,14,56,9,5,"[6, 13, 2, 0, 12, 4, 9, 1, 3]",2,0,0,0,medium,False,False,10,False,True,,10,False,True,False,,0,0,False,210,194,4.007
+nqueens14,14,57,8,6,"[6, 13, 2, 0, 12, 4, 9, 5]",2,0,0,0,medium,False,False,3,False,True,,10,False,False,False,,0,0,False,234,218,4.809
+nqueens14,14,58,9,5,"[6, 13, 2, 0, 12, 4, 9, 5, 3]",3,0,0,0,medium,False,False,1,False,True,,1,False,True,False,,0,0,False,121,103,2.246
+nqueens13,13,7,6,7,"[0, 2, 12, 9, 6, 3]",4,1,1,1-5,medium,False,False,10,True,True,1.0,10,True,True,False,[],0,0,False,532,512,8.235
+nqueens13,13,8,8,5,"[0, 2, 12, 9, 6, 3, 10, 4]",3,1,1,1-5,medium,False,False,11,True,True,1.0,1,False,False,False,[],0,0,False,130,112,2.775
+nqueens14,14,59,7,7,"[6, 13, 2, 0, 12, 4, 11]",4,0,0,0,medium,False,False,8,False,True,,1,False,False,False,,0,0,False,783,757,10.1
+nqueens14,14,60,8,6,"[6, 13, 2, 0, 12, 4, 11, 8]",2,0,0,0,medium,False,False,10,False,True,,10,False,True,False,,0,0,False,50,34,1.572

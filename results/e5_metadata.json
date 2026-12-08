@@ -1,0 +1,25 @@
+{
+  "disagreements": [],
+  "effort": "medium",
+  "infer": "fc",
+  "max_calls_per_instance": 150,
+  "model": "gpt-6.2-sol",
+  "order_column_note": "The llm condition calls the solver with order='static' and a value_orderer callback; 'llm' is a condition label, not a solver setting.",
+  "provider": "openai",
+  "random_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "restricted": null,
+  "revision": "1af29ef",
+  "select": "static",
+  "source_sha256": {
+    "csp/checker.py": "ea614329d3f2ec3d",
+    "csp/problems.py": "0c82468baa13f293",
+    "csp/solver.py": "a9ce668a71989681"
+  },
+  "timestamp": "2026-12-02T08:59:12.809305+00:00"
+}

@@ -1,0 +1,9 @@
+family,instances,calls,right,wrong_answer,no_answer
+textbook,8,40,40,0,0
+random,8,40,40,0,0
+nocert,11,55,55,0,0
+k4pair,15,75,75,0,0
+scale,30,150,140,10,0
+xl,12,60,47,5,8
+twin,13,65,62,3,0
+all,97,485,459,18,8

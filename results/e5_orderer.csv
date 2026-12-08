@@ -1,0 +1,4 @@
+instance,condition,model,provider,orderer_calls,orderer_seconds,api_calls,cache_hits,repairs,failures,budget_stops,exhausted_budget
+nqueens6,llm,gpt-6.2-sol,openai,6,20.324,5,0,0,0,0,False
+nqueens8,llm,gpt-6.2-sol,openai,8,50.736,6,0,0,0,0,False
+nqueens10,llm,gpt-6.2-sol,openai,10,85.706,7,0,0,0,0,False

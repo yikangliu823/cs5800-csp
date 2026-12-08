@@ -1,0 +1,36 @@
+{
+  "calls_planned": 60,
+  "calls_recorded": 60,
+  "calls_replayed": 0,
+  "effort": "medium",
+  "instances": {
+    "xl128_286_s0": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl128_286_s1": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl128_286_s10": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl128_286_s2": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl128_286_s3": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl128_286_s9": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl96_213_s0": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl96_213_s1": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl96_213_s2": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl96_213_s3": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl96_213_s4": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree",
+    "xl96_213_s5": "K4-free, at the edge count where half are satisfiable; verdict from an independent DSATUR search and the project solver, which agree"
+  },
+  "interrupted": false,
+  "max_tokens": 16384,
+  "model": "gpt-6.2-sol",
+  "provider": "openai",
+  "repeats": 5,
+  "restricted": null,
+  "revision": "1af29ef",
+  "source_sha256": {
+    "csp/checker.py": "ea614329d3f2ec3d",
+    "csp/problems.py": "0c82468baa13f293",
+    "csp/solver.py": "a9ce668a71989681"
+  },
+  "temperature": 0.0,
+  "timestamp": "2026-12-06T09:19:49.995220+00:00",
+  "truth_source": "results/known_answers.md",
+  "workers": 6
+}

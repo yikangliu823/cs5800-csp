@@ -1,0 +1,17 @@
+{
+  "block_probability": 0.2,
+  "dose_efforts": [],
+  "dose_n": 10,
+  "main_effort": "medium",
+  "max_depth": 4,
+  "model": "gpt-6.2-sol",
+  "provider": "openai",
+  "revision": "1af29ef",
+  "round": "big",
+  "source_sha256": {
+    "csp/checker.py": "ea614329d3f2ec3d",
+    "csp/problems.py": "0c82468baa13f293",
+    "csp/solver.py": "a9ce668a71989681"
+  },
+  "timestamp": "2026-12-04T21:45:04.873883+00:00"
+}
