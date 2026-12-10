@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSP Propagation Visualizer</title>
+<style>
+:root { --bg:#f2f2ef; --fg:#18181a; --muted:#6b6a64; --card:#fbfbfa; --line:#d6d4cc; --hot:#e03131; --ok:#2f9e44; --tok:#1971c2; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding:14px 18px 4px; }
+h1 { font-size:21px; margin:0 0 2px; }
+.sub { color:var(--muted); font-size:14px; margin:0; }
+.bar { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:8px 18px; }
+.bar label { font-size:14px; color:var(--muted); display:inline-flex; gap:6px; align-items:center; }
+select, button, input { font:inherit; }
+select, button { padding:4px 10px; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:6px; }
+button { cursor:pointer; }
+button[aria-pressed="true"] { background:var(--fg); color:var(--card); border-color:var(--fg); }
+.ctrl { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line); }
+.ctrl input[type=range]#slider { flex:1; min-width:180px; }
+.t { font-variant-numeric:tabular-nums; font-weight:600; min-width:8em; }
+.scenes { display:flex; flex-wrap:wrap; gap:6px; padding:4px 18px 8px; }
+.scenes button { font-size:14px; }
+.scenes .no { display:inline-block; min-width:1.3em; font-weight:700; }
+main { display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(300px, 1fr); gap:14px; padding:10px 18px 24px; align-items:start; }
+@media (max-width: 900px) { main { grid-template-columns:1fr; } }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+#fig { display:grid; grid-template-columns:minmax(0, 1fr) 210px; gap:10px; align-items:start; }
+@media (max-width: 700px) { #fig { grid-template-columns:1fr; } }
+.csp-svg { width:100%; height:auto; display:block; }
+.chip { cursor:pointer; }
+.chip:focus-visible rect { stroke:var(--tok); stroke-width:3; }
+.stack h3 { font-size:14px; margin:0 0 6px; }
+.stack ol { list-style:none; margin:0; padding:0; font-size:13.5px; }
+.stack li { padding:5px 7px; border:1px solid var(--line); border-radius:6px; margin-bottom:5px; background:#fff; }
+.stack li.top { border-color:var(--fg); }
+.stack .rm { display:inline-block; padding:0 4px; border-radius:3px; background:#e9e8e2; color:#55544e; text-decoration:line-through; margin:1px 0; }
+.stack .rm.back { text-decoration:none; background:#d3f9d8; color:#1b5e20; }
+.stack .rm.hot { outline:2px solid var(--hot); }
+.muted { color:var(--muted); font-weight:400; }
+.side { display:flex; flex-direction:column; gap:12px; }
+.card h2 { font-size:16px; margin:0 0 4px; }
+.card p { font-size:14px; color:var(--muted); margin:0; }
+.counters { display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; }
+.counters div { border:1px solid var(--line); border-radius:6px; padding:4px 8px; background:var(--bg); }
+.counters .k { display:block; font-size:12px; color:var(--muted); }
+.counters div.dim { opacity:.45; }
+.counters .v { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+.parity { font-size:13px; margin:8px 0 0; }
+.parity .ok { color:var(--ok); } .parity .bad { color:var(--hot); }
+.asg { display:flex; flex-wrap:wrap; gap:4px 6px; font-size:14px; font-variant-numeric:tabular-nums; }
+.asg span { border:1px solid var(--line); border-radius:5px; padding:1px 7px; background:#fff; }
+.asg span.un { color:var(--muted); border-style:dashed; background:transparent; }
+.asg i { display:inline-block; width:.8em; height:.8em; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+.cap h2 { font-size:13px; color:var(--muted); margin:0 0 6px; font-weight:600; }
+#now { font-size:17px; margin:0 0 8px; min-height:3.2em; }
+#hist { list-style:none; margin:0; padding:6px 0 0; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted); max-height:16em; overflow:auto; }
+#hist li { padding:2px 0; }
+#hist .sn { display:inline-block; min-width:2.2em; font-variant-numeric:tabular-nums; }
+#chipinfo { font-size:14px; min-height:2.6em; }
+.legend { font-size:13px; color:var(--muted); margin:8px 0 0; }
+.legend b { color:var(--fg); }
+.trunc { color:#8a5a00; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Making propagation visible: CSP backtracking</h1>
+  <p class="sub">Each colored chip under a variable is one value still in its domain. Forward checking turns chips <b>gray</b> (they are not deleted, just ruled out, with the name of the assignment that ruled them out); an empty domain <b>flashes red</b>; backtracking puts the gray chips back <b>one by one</b>.</p>
+</header>
+<div class="bar">
+  <label>Problem <select id="preset"></select></label>
+  <label id="nwrap" hidden>n = <input type="range" id="n" min="4" max="12" value="8"> <span id="nv">8</span></label>
+  <label>Configuration <select id="config"></select></label>
+  <span id="custom" hidden>
+    <label>variable <select id="sel"><option>static</option><option>mrv</option><option>mrv+degree</option></select></label>
+    <label>value <select id="ord"><option>static</option><option>lcv</option></select></label>
+    <label>inference <select id="inf"><option>none</option><option>fc</option><option>mac</option></select></label>
+  </span>
+  <label id="manualwrap"><input type="checkbox" id="manual"> manual branch: Q tries blue first</label>
+</div>
+<div class="scenes" role="group" aria-label="Guided scenes" id="scenes"></div>
+<div class="bar ctrl">
+  <button id="play">▶ Play</button>
+  <button id="prev" title="Shift+← / ←">◀ Step</button>
+  <button id="next" title="→">Step ▶</button>
+  <button id="reset">Reset</button>
+  <label>speed <input type="range" id="speed" min="0" max="7" value="2"> <span id="speedv">1×</span></label>
+  <span class="t" id="tlabel"></span>
+  <input type="range" id="slider" min="0" max="1" value="0" aria-label="Progress">
+</div>
+<main>
+  <section class="panel">
+    <div id="fig"></div>
+    <p class="legend"><b>Gray chip + small name</b> = value ruled out by that assignment. <b>Hollow dashed chip</b> = the variable is assigned, so its other values are set aside (not pruned). <b>Light gray ring</b> = the assignment being undone. <b>Red dashed line</b> = the assignment causing a removal. <b>Undo stack</b> = what each assignment removed; backtracking pops the top entry and returns its values in reverse order.</p>
+    <p class="trunc" id="trunc" hidden>This run is long: only its first 4000 steps are animated. The reference check uses the full run.</p>
+  </section>
+  <aside class="side">
+    <section class="panel card"><h2 id="card-t"></h2><p id="card-hint"></p></section>
+    <section class="panel">
+      <div class="counters">
+        <div><span class="k">Backtracks</span><span class="v" id="c-backtracks">0</span></div>
+        <div><span class="k">Assignments</span><span class="v" id="c-assignments">0</span></div>
+        <div><span class="k">Constraint checks</span><span class="v" id="c-constraint_checks">0</span></div>
+        <div><span class="k">Values pruned</span><span class="v" id="c-values_pruned">0</span></div>
+      </div>
+      <p class="parity muted" style="margin-top:6px">Bright counters are the ones this step changes.</p>
+      <p class="parity" id="parity"></p>
+    </section>
+    <section class="panel"><h2 class="muted" style="font-size:13px;margin:0 0 6px">Current partial assignment</h2><div id="asg" class="asg"></div></section>
+    <section class="panel cap"><h2>What just happened</h2><p id="now" aria-live="polite"></p><ol id="hist"></ol></section>
+    <section class="panel"><h2 class="muted" style="font-size:13px;margin:0 0 4px">Chip history</h2><p id="chipinfo"></p></section>
+  </aside>
+</main>
+<script>
+/*INSTANCES*/
+/*CODE*/
+</script>
+</body>
+</html>

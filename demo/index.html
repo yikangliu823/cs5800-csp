@@ -1,0 +1,1208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSP Propagation Visualizer</title>
+<style>
+:root { --bg:#f2f2ef; --fg:#18181a; --muted:#6b6a64; --card:#fbfbfa; --line:#d6d4cc; --hot:#e03131; --ok:#2f9e44; --tok:#1971c2; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding:14px 18px 4px; }
+h1 { font-size:21px; margin:0 0 2px; }
+.sub { color:var(--muted); font-size:14px; margin:0; }
+.bar { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; padding:8px 18px; }
+.bar label { font-size:14px; color:var(--muted); display:inline-flex; gap:6px; align-items:center; }
+select, button, input { font:inherit; }
+select, button { padding:4px 10px; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:6px; }
+button { cursor:pointer; }
+button[aria-pressed="true"] { background:var(--fg); color:var(--card); border-color:var(--fg); }
+.ctrl { position:sticky; top:0; z-index:2; background:var(--bg); border-bottom:1px solid var(--line); }
+.ctrl input[type=range]#slider { flex:1; min-width:180px; }
+.t { font-variant-numeric:tabular-nums; font-weight:600; min-width:8em; }
+.scenes { display:flex; flex-wrap:wrap; gap:6px; padding:4px 18px 8px; }
+.scenes button { font-size:14px; }
+.scenes .no { display:inline-block; min-width:1.3em; font-weight:700; }
+main { display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(300px, 1fr); gap:14px; padding:10px 18px 24px; align-items:start; }
+@media (max-width: 900px) { main { grid-template-columns:1fr; } }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+#fig { display:grid; grid-template-columns:minmax(0, 1fr) 210px; gap:10px; align-items:start; }
+@media (max-width: 700px) { #fig { grid-template-columns:1fr; } }
+.csp-svg { width:100%; height:auto; display:block; }
+.chip { cursor:pointer; }
+.chip:focus-visible rect { stroke:var(--tok); stroke-width:3; }
+.stack h3 { font-size:14px; margin:0 0 6px; }
+.stack ol { list-style:none; margin:0; padding:0; font-size:13.5px; }
+.stack li { padding:5px 7px; border:1px solid var(--line); border-radius:6px; margin-bottom:5px; background:#fff; }
+.stack li.top { border-color:var(--fg); }
+.stack .rm { display:inline-block; padding:0 4px; border-radius:3px; background:#e9e8e2; color:#55544e; text-decoration:line-through; margin:1px 0; }
+.stack .rm.back { text-decoration:none; background:#d3f9d8; color:#1b5e20; }
+.stack .rm.hot { outline:2px solid var(--hot); }
+.muted { color:var(--muted); font-weight:400; }
+.side { display:flex; flex-direction:column; gap:12px; }
+.card h2 { font-size:16px; margin:0 0 4px; }
+.card p { font-size:14px; color:var(--muted); margin:0; }
+.counters { display:grid; grid-template-columns:repeat(2, 1fr); gap:6px; }
+.counters div { border:1px solid var(--line); border-radius:6px; padding:4px 8px; background:var(--bg); }
+.counters .k { display:block; font-size:12px; color:var(--muted); }
+.counters div.dim { opacity:.45; }
+.counters .v { font-size:22px; font-weight:700; font-variant-numeric:tabular-nums; }
+.parity { font-size:13px; margin:8px 0 0; }
+.parity .ok { color:var(--ok); } .parity .bad { color:var(--hot); }
+.asg { display:flex; flex-wrap:wrap; gap:4px 6px; font-size:14px; font-variant-numeric:tabular-nums; }
+.asg span { border:1px solid var(--line); border-radius:5px; padding:1px 7px; background:#fff; }
+.asg span.un { color:var(--muted); border-style:dashed; background:transparent; }
+.asg i { display:inline-block; width:.8em; height:.8em; border-radius:2px; margin-right:4px; vertical-align:-1px; }
+.cap h2 { font-size:13px; color:var(--muted); margin:0 0 6px; font-weight:600; }
+#now { font-size:17px; margin:0 0 8px; min-height:3.2em; }
+#hist { list-style:none; margin:0; padding:6px 0 0; border-top:1px solid var(--line); font-size:13.5px; color:var(--muted); max-height:16em; overflow:auto; }
+#hist li { padding:2px 0; }
+#hist .sn { display:inline-block; min-width:2.2em; font-variant-numeric:tabular-nums; }
+#chipinfo { font-size:14px; min-height:2.6em; }
+.legend { font-size:13px; color:var(--muted); margin:8px 0 0; }
+.legend b { color:var(--fg); }
+.trunc { color:#8a5a00; font-size:13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Making propagation visible: CSP backtracking</h1>
+  <p class="sub">Each colored chip under a variable is one value still in its domain. Forward checking turns chips <b>gray</b> (they are not deleted, just ruled out, with the name of the assignment that ruled them out); an empty domain <b>flashes red</b>; backtracking puts the gray chips back <b>one by one</b>.</p>
+</header>
+<div class="bar">
+  <label>Problem <select id="preset"></select></label>
+  <label id="nwrap" hidden>n = <input type="range" id="n" min="4" max="12" value="8"> <span id="nv">8</span></label>
+  <label>Configuration <select id="config"></select></label>
+  <span id="custom" hidden>
+    <label>variable <select id="sel"><option>static</option><option>mrv</option><option>mrv+degree</option></select></label>
+    <label>value <select id="ord"><option>static</option><option>lcv</option></select></label>
+    <label>inference <select id="inf"><option>none</option><option>fc</option><option>mac</option></select></label>
+  </span>
+  <label id="manualwrap"><input type="checkbox" id="manual"> manual branch: Q tries blue first</label>
+</div>
+<div class="scenes" role="group" aria-label="Guided scenes" id="scenes"></div>
+<div class="bar ctrl">
+  <button id="play">▶ Play</button>
+  <button id="prev" title="Shift+← / ←">◀ Step</button>
+  <button id="next" title="→">Step ▶</button>
+  <button id="reset">Reset</button>
+  <label>speed <input type="range" id="speed" min="0" max="7" value="2"> <span id="speedv">1×</span></label>
+  <span class="t" id="tlabel"></span>
+  <input type="range" id="slider" min="0" max="1" value="0" aria-label="Progress">
+</div>
+<main>
+  <section class="panel">
+    <div id="fig"></div>
+    <p class="legend"><b>Gray chip + small name</b> = value ruled out by that assignment. <b>Hollow dashed chip</b> = the variable is assigned, so its other values are set aside (not pruned). <b>Light gray ring</b> = the assignment being undone. <b>Red dashed line</b> = the assignment causing a removal. <b>Undo stack</b> = what each assignment removed; backtracking pops the top entry and returns its values in reverse order.</p>
+    <p class="trunc" id="trunc" hidden>This run is long: only its first 4000 steps are animated. The reference check uses the full run.</p>
+  </section>
+  <aside class="side">
+    <section class="panel card"><h2 id="card-t"></h2><p id="card-hint"></p></section>
+    <section class="panel">
+      <div class="counters">
+        <div><span class="k">Backtracks</span><span class="v" id="c-backtracks">0</span></div>
+        <div><span class="k">Assignments</span><span class="v" id="c-assignments">0</span></div>
+        <div><span class="k">Constraint checks</span><span class="v" id="c-constraint_checks">0</span></div>
+        <div><span class="k">Values pruned</span><span class="v" id="c-values_pruned">0</span></div>
+      </div>
+      <p class="parity muted" style="margin-top:6px">Bright counters are the ones this step changes.</p>
+      <p class="parity" id="parity"></p>
+    </section>
+    <section class="panel"><h2 class="muted" style="font-size:13px;margin:0 0 6px">Current partial assignment</h2><div id="asg" class="asg"></div></section>
+    <section class="panel cap"><h2>What just happened</h2><p id="now" aria-live="polite"></p><ol id="hist"></ol></section>
+    <section class="panel"><h2 class="muted" style="font-size:13px;margin:0 0 4px">Chip history</h2><p id="chipinfo"></p></section>
+  </aside>
+</main>
+<script>
+const INSTANCES = [{"name":"australia","kind":"coloring","model":{"variables":["WA","NT","Q","SA","NSW","V","T"],"domains":{"WA":[0,1,2],"NT":[0,1,2],"Q":[0,1,2],"SA":[0,1,2],"NSW":[0,1,2],"V":[0,1,2],"T":[0,1,2]},"neighbors":{"WA":["NT","SA"],"NT":["WA","Q","SA"],"Q":["NT","SA","NSW"],"SA":["WA","NT","Q","NSW","V"],"NSW":["Q","SA","V"],"V":["SA","NSW"],"T":[]},"constraint":"different"},"python":{"C0":{"solved":true,"solution":{"WA":0,"NT":1,"Q":0,"SA":2,"NSW":1,"V":0,"T":0},"backtracks":0,"assignments":11,"constraint_checks":11,"values_pruned":0,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C1":{"solved":true,"solution":{"WA":0,"NT":1,"SA":2,"Q":0,"NSW":1,"V":0,"T":0},"backtracks":0,"assignments":11,"constraint_checks":95,"values_pruned":0,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C2":{"solved":true,"solution":{"SA":0,"NT":1,"Q":2,"NSW":1,"WA":2,"V":2,"T":0},"backtracks":0,"assignments":15,"constraint_checks":99,"values_pruned":0,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C3":{"solved":true,"solution":{"SA":0,"NT":1,"Q":2,"NSW":1,"WA":2,"V":2,"T":0},"backtracks":0,"assignments":7,"constraint_checks":92,"values_pruned":9,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C4":{"solved":true,"solution":{"SA":0,"NT":1,"NSW":1,"WA":2,"Q":2,"V":2,"T":0},"backtracks":0,"assignments":7,"constraint_checks":244,"values_pruned":9,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C5":{"solved":true,"solution":{"SA":0,"NT":1,"NSW":1,"WA":2,"Q":2,"V":2,"T":0},"backtracks":0,"assignments":7,"constraint_checks":299,"values_pruned":9,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0}}},{"name":"nqueens8","kind":"queens","model":{"variables":["Q0","Q1","Q2","Q3","Q4","Q5","Q6","Q7"],"domains":{"Q0":[0,1,2,3,4,5,6,7],"Q1":[0,1,2,3,4,5,6,7],"Q2":[0,1,2,3,4,5,6,7],"Q3":[0,1,2,3,4,5,6,7],"Q4":[0,1,2,3,4,5,6,7],"Q5":[0,1,2,3,4,5,6,7],"Q6":[0,1,2,3,4,5,6,7],"Q7":[0,1,2,3,4,5,6,7]},"neighbors":{"Q0":["Q1","Q2","Q3","Q4","Q5","Q6","Q7"],"Q1":["Q0","Q2","Q3","Q4","Q5","Q6","Q7"],"Q2":["Q0","Q1","Q3","Q4","Q5","Q6","Q7"],"Q3":["Q0","Q1","Q2","Q4","Q5","Q6","Q7"],"Q4":["Q0","Q1","Q2","Q3","Q5","Q6","Q7"],"Q5":["Q0","Q1","Q2","Q3","Q4","Q6","Q7"],"Q6":["Q0","Q1","Q2","Q3","Q4","Q5","Q7"],"Q7":["Q0","Q1","Q2","Q3","Q4","Q5","Q6"]},"constraint":"queens"},"python":{"C0":{"solved":true,"solution":{"Q0":0,"Q1":4,"Q2":7,"Q3":5,"Q4":2,"Q5":6,"Q6":1,"Q7":3},"backtracks":105,"assignments":876,"constraint_checks":876,"values_pruned":0,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C1":{"solved":true,"solution":{"Q0":0,"Q1":4,"Q2":7,"Q3":5,"Q6":1,"Q4":2,"Q5":6,"Q7":3},"backtracks":67,"assignments":572,"constraint_checks":2628,"values_pruned":0,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C2":{"solved":true,"solution":{"Q0":0,"Q1":4,"Q2":7,"Q3":5,"Q6":1,"Q4":2,"Q5":6,"Q7":3},"backtracks":67,"assignments":572,"constraint_checks":2628,"values_pruned":0,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C3":{"solved":true,"solution":{"Q0":0,"Q1":4,"Q2":7,"Q3":5,"Q6":1,"Q4":2,"Q5":6,"Q7":3},"backtracks":44,"assignments":75,"constraint_checks":1385,"values_pruned":291,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C4":{"solved":true,"solution":{"Q0":0,"Q1":4,"Q2":7,"Q3":5,"Q4":2,"Q5":6,"Q6":1,"Q7":3},"backtracks":2,"assignments":20,"constraint_checks":4434,"values_pruned":222,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C5":{"solved":true,"solution":{"Q0":0,"Q1":5,"Q2":7,"Q3":2,"Q4":6,"Q5":3,"Q6":1,"Q7":4},"backtracks":1,"assignments":14,"constraint_checks":3962,"values_pruned":117,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0}}},{"name":"triangle2","kind":"coloring","model":{"variables":["A","B","C"],"domains":{"A":[0,1],"B":[0,1],"C":[0,1]},"neighbors":{"A":["B","C"],"B":["A","C"],"C":["A","B"]},"constraint":"different"},"python":{"C0":{"solved":false,"solution":null,"backtracks":5,"assignments":10,"constraint_checks":10,"values_pruned":0,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C1":{"solved":false,"solution":null,"backtracks":5,"assignments":10,"constraint_checks":28,"values_pruned":0,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C2":{"solved":false,"solution":null,"backtracks":5,"assignments":10,"constraint_checks":28,"values_pruned":0,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C3":{"solved":false,"solution":null,"backtracks":3,"assignments":4,"constraint_checks":24,"values_pruned":6,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C4":{"solved":false,"solution":null,"backtracks":1,"assignments":2,"constraint_checks":27,"values_pruned":6,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C5":{"solved":false,"solution":null,"backtracks":1,"assignments":2,"constraint_checks":35,"values_pruned":6,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0}}},{"name":"k4","kind":"coloring","model":{"variables":["A","B","C","D"],"domains":{"A":[0,1,2],"B":[0,1,2],"C":[0,1,2],"D":[0,1,2]},"neighbors":{"A":["B","C","D"],"B":["A","C","D"],"C":["A","B","D"],"D":["A","B","C"]},"constraint":"different"},"python":{"C0":{"solved":false,"solution":null,"backtracks":16,"assignments":48,"constraint_checks":48,"values_pruned":0,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C1":{"solved":false,"solution":null,"backtracks":16,"assignments":48,"constraint_checks":141,"values_pruned":0,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C2":{"solved":false,"solution":null,"backtracks":16,"assignments":48,"constraint_checks":141,"values_pruned":0,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C3":{"solved":false,"solution":null,"backtracks":10,"assignments":15,"constraint_checks":114,"values_pruned":27,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C4":{"solved":false,"solution":null,"backtracks":4,"assignments":9,"constraint_checks":261,"values_pruned":27,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0},"C5":{"solved":false,"solution":null,"backtracks":4,"assignments":9,"constraint_checks":312,"values_pruned":27,"solution_count":0,"status":"unsatisfiable","complete":true,"orderer_calls":0}}},{"name":"random_5_6_3_7","kind":"coloring","model":{"variables":["v0","v1","v2","v3","v4"],"domains":{"v0":[0,1,2],"v1":[0,1,2],"v2":[0,1,2],"v3":[0,1,2],"v4":[0,1,2]},"neighbors":{"v0":["v1","v3"],"v1":["v0","v3","v4"],"v2":["v3"],"v3":["v0","v1","v2","v4"],"v4":["v1","v3"]},"constraint":"different"},"python":{"C0":{"solved":true,"solution":{"v0":0,"v1":1,"v2":0,"v3":2,"v4":0},"backtracks":0,"assignments":8,"constraint_checks":8,"values_pruned":0,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C1":{"solved":true,"solution":{"v0":0,"v1":1,"v3":2,"v4":0,"v2":0},"backtracks":0,"assignments":8,"constraint_checks":53,"values_pruned":0,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C2":{"solved":true,"solution":{"v3":0,"v1":1,"v0":2,"v4":2,"v2":1},"backtracks":0,"assignments":11,"constraint_checks":56,"values_pruned":0,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C3":{"solved":true,"solution":{"v3":0,"v1":1,"v0":2,"v4":2,"v2":1},"backtracks":0,"assignments":5,"constraint_checks":53,"values_pruned":6,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C4":{"solved":true,"solution":{"v3":0,"v1":1,"v0":2,"v4":2,"v2":1},"backtracks":0,"assignments":5,"constraint_checks":129,"values_pruned":6,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0},"C5":{"solved":true,"solution":{"v3":0,"v1":1,"v0":2,"v4":2,"v2":1},"backtracks":0,"assignments":5,"constraint_checks":173,"values_pruned":6,"solution_count":1,"status":"solved","complete":true,"orderer_calls":0}}}];
+// --- AE present/shell/timeline-rt.mjs (verbatim, exports stripped) ---
+// 时间线查询（纯函数；node 端 import，页面里由打包器内联同一份）。
+// 画面状态全由"呈现时刻 p"直接算出，不依赖逐帧累积：拖进度条到任意位置，画面立即对应。
+// TL = { 事件: [...], 段: [{ 类: '过渡' | '模型', 呈现起, 呈现止, 模型起, 模型止, 倍率?, 事件?, 种类?, 时长?, 步? }], 总长 }
+
+function 段序(TL, p) {
+  const S = TL.段;
+  if (p <= 0) return 0;
+  if (p >= TL.总长) return S.length - 1;
+  let lo = 0, hi = S.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (S[mid].呈现起 <= p) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+
+// 呈现时刻 p → 模型时刻、已处理事件数、正在播的过渡
+function 呈现(TL, p) {
+  p = Math.max(0, Math.min(TL.总长, p));
+  const i = 段序(TL, p);
+  const s = TL.段[i];
+  if (s.类 === '过渡') {
+    const τ = Math.min(s.时长, p - s.呈现起);
+    return { p, 段: i, 模型t: s.模型起, 步: s.事件, 过渡: { 事件: s.事件, 种类: s.种类, τ, 时长: s.时长 }, 快进: null };
+  }
+  const 模型t = Math.min(s.模型止, s.模型起 + (p - s.呈现起) * s.倍率);
+  return { p, 段: i, 模型t, 步: s.步, 过渡: null, 快进: s.倍率 > 1 ? s.倍率 : null };
+}
+
+// 事件 i 的过渡从哪个呈现时刻开始
+function 事件起点(TL, i) {
+  return TL.段.find((s) => s.类 === '过渡' && s.事件 === i).呈现起;
+}
+
+// p 时刻已经开始播的事件个数（说明栏列出前这么多条）
+function 已播事件数(TL, p) {
+  let n = 0;
+  for (const s of TL.段) if (s.类 === '过渡' && s.呈现起 <= p + 1e-6) n = s.事件 + 1;
+  return n;
+}
+
+// ── 读数与卡片（呈现时间线契约 C4；TL.读数 / TL.卡片 可选，不声明的页面没有这两块）──
+// TL.读数 = [{ 名, 单位, 概念变量: [...], 值名?, 小数, 变化: [{ p, m, 词, 值, 斜 }] }]
+//   变化按 p 升序：从呈现时刻 p 起，读数 = { 词, 值 + 斜 ×（模型时刻 − m）}（值为 null = 此刻只有词、没有数）。
+//   模型段里模型时刻在走，斜 ≠ 0 的量跟着走；过渡里模型时刻冻结，量也冻结；量在过渡里从「前」换成「后」的那一刻（提交点）是一条变化。
+//   表由 readout.mjs 在 node 端从模型快照建；这里只查表（页面与 node 端用同一份）。
+function 读数项(r, p) {
+  const L = r.变化;
+  let lo = 0, hi = L.length - 1;
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (L[mid].p <= p) lo = mid; else hi = mid - 1; }
+  return lo;
+}
+// p 与 模型t 必须是同一时刻：外壳用同一个 呈现(TL, p) 取 模型t，画面也画这个 p（读数与姿态同刻；词与数取自同一条变化，也同刻）
+function 读数值(r, p, 模型t) {
+  const i = 读数项(r, p), e = r.变化[i];
+  return { 项: i, 词: e.词, 值: e.值 === null ? null : e.值 + e.斜 * (模型t - e.m) };
+}
+// 读数「跟连续量」（可选规则，readout.mjs 开头）：声明了 连续 的读数，词 / 数取连续态的字段（连续态 = 零件此刻实际在哪，页面给）；
+//   项 仍取分段表的（离散变化只在提交点：播报、无障碍文字不随连续量逐帧更新）。没声明或没有连续态时原样返回查表结果
+function 连续读数值(r, 态, v) {
+  if (!r.连续 || !态) return v;
+  return { 项: v.项, 词: r.连续.词 ? 态[r.连续.词] ?? null : v.词, 值: r.连续.值 ? 态[r.连续.值] ?? null : v.值 };
+}
+// 数字的显示文字：按声明的小数位四舍五入；没有数 = 空串（页面显示与检查解析用同一条规则）
+const 数文字 = (r, v) => (v === null ? '' : v.toFixed(r.小数));
+// 无障碍文字（与显示文字分开）：显示是「在走」「340」「ms」几块，读屏念「出票计时器：在走，距下次出票 340 ms」
+function 读数述(r, v) {
+  const 数 = v.值 === null ? '' : `${r.值名 ? r.值名 + ' ' : ''}${数文字(r, v.值)}${r.单位 ? ' ' + r.单位 : ''}`;
+  return `${r.名}：${[v.词, 数].filter(Boolean).join('，')}`;
+}
+// TL.卡片 = [{ 编号, 标题, 提示, 读数们: [读数名…], 事件范围: [首, 末] }]（按事件序首尾相接、覆盖全部事件，readout.mjs 核对）
+// p 时刻的卡片 = 含「最近一个已开始播的事件」的那张；还没有事件开始时取第一张
+function 卡片序(TL, p) {
+  const e = Math.max(0, 已播事件数(TL, p) - 1);
+  const i = TL.卡片.findIndex((c) => e >= c.事件范围[0] && e <= c.事件范围[1]);
+  return i < 0 ? 0 : i;
+}
+
+// --- demo/solver.mjs ---
+// Browser/Node port of csp/solver.py (shared API 1.0, docs/API.md).
+// Pure ES module with no dependencies, so it can be inlined into demo/index.html.
+//
+// The search is a line-by-line port: counters must equal results/parity.json.
+// An optional `onEvent` callback receives a trace of what the search did. Trace
+// bookkeeping never calls the counted `check`, so tracing cannot change counts.
+
+const CONFIGS = {
+  C0: { select: 'static', order: 'static', infer: 'none' },
+  C1: { select: 'mrv', order: 'static', infer: 'none' },
+  C2: { select: 'mrv+degree', order: 'static', infer: 'none' },
+  C3: { select: 'mrv+degree', order: 'static', infer: 'fc' },
+  C4: { select: 'mrv+degree', order: 'static', infer: 'mac' },
+  C5: { select: 'mrv+degree', order: 'lcv', infer: 'mac' },
+};
+
+// Integers ascending, then strings in code-point order (csp.ordered).
+function ordered(values) {
+  return [...values].sort((a, b) => {
+    const sa = typeof a === 'string', sb = typeof b === 'string';
+    if (sa !== sb) return sa ? 1 : -1;
+    if (sa) return a < b ? -1 : a > b ? 1 : 0;
+    return a - b;
+  });
+}
+
+const CONSTRAINTS = {
+  different: () => (x, a, y, b) => a !== b,
+  queens: (variables) => {
+    const column = Object.fromEntries(variables.map((v, i) => [v, i]));
+    return (x, a, y, b) => a !== b && Math.abs(a - b) !== Math.abs(column[x] - column[y]);
+  },
+};
+
+// model: { variables, domains: {v: [values]}, neighbors: {v: [names]}, constraint: 'different'|'queens'|fn }
+function makeCSP(model) {
+  const { variables } = model;
+  const constraint = typeof model.constraint === 'function'
+    ? model.constraint
+    : CONSTRAINTS[model.constraint ?? 'different'](variables);
+  const neighborSet = Object.fromEntries(variables.map((v) => [v, new Set(model.neighbors[v])]));
+  for (const v of variables) {
+    for (const o of neighborSet[v]) {
+      if (o === v || !neighborSet[o] || !neighborSet[o].has(v)) throw new Error(`Bad neighbor edge ${v}-${o}`);
+    }
+  }
+  // csp.CSP.consistent: a one-entry partial is a single possible neighbor;
+  // otherwise check assigned neighbors in declared order, stopping at a conflict.
+  function consistent(v, val, assignment) {
+    const keys = [...assignment.keys()];
+    if (keys.length === 1) {
+      const o = keys[0];
+      return !neighborSet[v].has(o) || constraint(v, val, o, assignment.get(o));
+    }
+    for (const o of variables) {
+      if (neighborSet[v].has(o) && assignment.has(o) && !constraint(v, val, o, assignment.get(o))) return false;
+    }
+    return true;
+  }
+  // Uncounted helper for the trace: first assigned neighbor in declared order that conflicts.
+  function culprit(v, val, assignment) {
+    for (const o of variables) {
+      if (neighborSet[v].has(o) && assignment.has(o) && !constraint(v, val, o, assignment.get(o))) return o;
+    }
+    return null;
+  }
+  return {
+    variables: [...variables],
+    domains: Object.fromEntries(variables.map((v) => [v, new Set(model.domains[v])])),
+    neighbors: Object.fromEntries(variables.map((v) => [v, variables.filter((o) => neighborSet[v].has(o))])),
+    consistent,
+    culprit,
+  };
+}
+
+const single = (name, value) => new Map([[name, value]]);
+
+// Returns false on wipeout. `prune(var, val, cause)` records each deletion.
+function ac3Core(neighbors, domains, check, prune, emit) {
+  for (const v in domains) if (domains[v].size === 0) return false;
+  const queue = [];
+  const pending = new Set();
+  const key = (a, b) => `${a}\u0000${b}`;
+  for (const a of Object.keys(neighbors)) for (const b of neighbors[a]) { queue.push([a, b]); pending.add(key(a, b)); }
+  let head = 0;
+  while (head < queue.length) {
+    const [source, target] = queue[head++];
+    pending.delete(key(source, target));
+    let changed = false;
+    const supports = ordered(domains[target]);
+    for (const value of ordered(domains[source])) {
+      let supported = false;
+      for (const other of supports) {
+        if (check(source, value, single(target, other))) { supported = true; break; }
+      }
+      if (!supported) { prune(source, value, { arc: [source, target] }); changed = true; }
+    }
+    if (changed) {
+      if (domains[source].size === 0) { emit?.({ type: 'wipeout', var: source, arc: [source, target] }); return false; }
+      for (const other of neighbors[source]) {
+        if (other !== target && !pending.has(key(other, source))) { queue.push([other, source]); pending.add(key(other, source)); }
+      }
+    }
+  }
+  return true;
+}
+
+function ac3(csp, domains = null) {
+  const current = Object.fromEntries(csp.variables.map((v) => [v, new Set(domains ? domains[v] : csp.domains[v])]));
+  const stats = { consistent: true, domains: current, constraint_checks: 0, values_pruned: 0 };
+  const check = (v, val, partial) => { stats.constraint_checks += 1; return csp.consistent(v, val, partial); };
+  const prune = (v, val) => { current[v].delete(val); stats.values_pruned += 1; };
+  stats.consistent = ac3Core(csp.neighbors, current, check, prune, null);
+  return stats;
+}
+
+function backtrack(csp, {
+  select = 'static', order = 'static', infer = 'none', count_all = false,
+  onEvent = null, maxAssignments = Infinity, value_orderer = null,
+} = {}) {
+  if (value_orderer && order !== 'static') throw new Error('Use order=static with a value_orderer');
+  if (!['static', 'mrv', 'mrv+degree'].includes(select) || !['static', 'lcv'].includes(order) || !['none', 'fc', 'mac'].includes(infer)) {
+    throw new Error('Unknown configuration');
+  }
+  const stats = { solved: false, solution: null, backtracks: 0, assignments: 0, constraint_checks: 0, values_pruned: 0, solution_count: 0, status: 'unsatisfiable', complete: false };
+  const assignment = new Map();
+  const domains = Object.fromEntries(csp.variables.map((v) => [v, new Set(csp.domains[v])]));
+  const { neighbors } = csp;
+  // After the first solution (first-solution mode) the unwinding is bookkeeping, not search: stay silent.
+  let silent = false;
+  const emit = onEvent ? (e) => { if (!silent) onEvent({ ...e, counters: snapshot() }); } : null;
+  function snapshot() {
+    return { backtracks: stats.backtracks, assignments: stats.assignments, constraint_checks: stats.constraint_checks, values_pruned: stats.values_pruned };
+  }
+  class Limit extends Error {}
+  const check = (v, val, partial) => { stats.constraint_checks += 1; return csp.consistent(v, val, partial); };
+
+  function chooseVariable() {
+    const unassigned = csp.variables.filter((v) => !assignment.has(v));
+    if (select === 'static') return { name: unassigned[0], sizes: null };
+    let best = null, bestKey = null;
+    const sizes = {};
+    for (const v of unassigned) {
+      let size = 0;
+      for (const val of ordered(domains[v])) if (check(v, val, assignment)) size += 1;
+      let degree = 0;
+      if (select === 'mrv+degree') for (const o of neighbors[v]) if (!assignment.has(o)) degree += 1;
+      sizes[v] = { size, degree };
+      // Python's min() keeps the first minimal key: (size, -degree).
+      if (bestKey === null || size < bestKey[0] || (size === bestKey[0] && -degree < bestKey[1])) { best = v; bestKey = [size, -degree]; }
+    }
+    return { name: best, sizes };
+  }
+
+  function candidateValues(name) {
+    const values = ordered(domains[name]);
+    if (value_orderer) {
+      // Same contract as Python: return an exact permutation of the candidates.
+      const proposed = [...value_orderer(name, new Map(assignment), domains, values.slice())];
+      const same = proposed.length === values.length && new Set(proposed).size === values.length && proposed.every((x) => domains[name].has(x));
+      if (!same) throw new Error('Value orderer must return an exact candidate permutation');
+      emit?.({ type: 'order', var: name, values: proposed, manual: true });
+      return proposed;
+    }
+    if (order === 'lcv') {
+      const score = new Map();
+      for (const value of values) {
+        let conflicts = 0;
+        for (const o of neighbors[name]) {
+          if (assignment.has(o)) continue;
+          for (const c of ordered(domains[o])) if (!check(o, c, single(name, value))) conflicts += 1;
+        }
+        score.set(value, conflicts);
+      }
+      values.sort((a, b) => score.get(a) - score.get(b)); // stable, like list.sort
+      emit?.({ type: 'lcv', var: name, values: values.slice(), scores: Object.fromEntries(values.map((x) => [x, score.get(x)])) });
+    }
+    return values;
+  }
+
+  function inferDomains(name, value, prune) {
+    if (infer === 'mac') return ac3Core(neighbors, domains, check, prune, emit);
+    if (infer === 'fc') {
+      for (const o of neighbors[name]) {
+        if (assignment.has(o)) continue;
+        for (const c of ordered(domains[o])) {
+          if (!check(o, c, single(name, value))) prune(o, c, { by: name });
+        }
+        if (domains[o].size === 0) { emit?.({ type: 'wipeout', var: o, by: name }); return false; }
+      }
+    }
+    return true;
+  }
+
+  function visit(depth) {
+    if (assignment.size === csp.variables.length) {
+      stats.solution_count += 1;
+      if (stats.solution === null) stats.solution = Object.fromEntries(assignment);
+      emit?.({ type: 'solution', assignment: Object.fromEntries(assignment) });
+      if (!count_all) silent = true;
+      return true;
+    }
+    const { name, sizes } = chooseVariable();
+    emit?.({ type: 'select', var: name, depth, sizes });
+    let found = false;
+    for (const value of candidateValues(name)) {
+      if (stats.assignments >= maxAssignments) throw new Limit();
+      stats.assignments += 1;
+      if (!check(name, value, assignment)) {
+        emit?.({ type: 'reject', var: name, value, culprit: csp.culprit(name, value, assignment) });
+        continue;
+      }
+      // assigned(): singleton restriction, pruning trail, restore in reverse order.
+      const prior = domains[name];
+      assignment.set(name, value);
+      domains[name] = new Set([value]);
+      emit?.({ type: 'assign', var: name, value, depth });
+      const removed = [];
+      const prune = (o, c, cause) => {
+        domains[o].delete(c);
+        removed.push([o, c]);
+        stats.values_pruned += 1;
+        emit?.({ type: 'prune', var: o, value: c, cause: { assigned: name, value, ...cause } });
+      };
+      let ok;
+      try {
+        ok = inferDomains(name, value, prune) && visit(depth + 1);
+      } finally {
+        for (let i = removed.length - 1; i >= 0; i--) {
+          const [o, c] = removed[i];
+          domains[o].add(c);
+          emit?.({ type: 'restore', var: o, value: c, cause: { assigned: name, value } });
+        }
+        domains[name] = prior;
+        assignment.delete(name);
+        emit?.({ type: 'unassign', var: name, value });
+      }
+      if (ok) {
+        found = true;
+        if (!count_all) return true;
+      }
+    }
+    if (!found) {
+      stats.backtracks += 1;
+      emit?.({ type: 'backtrack', var: name, depth });
+    }
+    return found;
+  }
+
+  try {
+    visit(0);
+    stats.complete = true;
+    stats.status = stats.solution_count ? 'solved' : 'unsatisfiable';
+  } catch (e) {
+    if (!(e instanceof Limit)) throw e;
+    stats.status = 'limit';
+  }
+  stats.solved = stats.solution !== null;
+  return stats;
+}
+
+// --- demo/trace.mjs ---
+// Solver events -> visual steps (with full state snapshots) -> AE-format timeline.
+// Pure module; inlined into the page by build.mjs. Depends only on solver.mjs.
+//
+// A step is one thing the reader should see: a heuristic choice (MRV / degree
+// picks a variable, LCV orders its values), an assignment, a rejected value,
+// one pruned value, a wipeout, one restored value, an unassignment, a backtrack.
+// Each step carries the state AFTER it, so the picture at any time is a pure
+// function of (step index, progress inside the transition).
+
+
+const COLOR_NAMES = ['red', 'green', 'blue', 'yellow'];
+
+function valueName(inst, v) {
+  return inst.kind === 'queens' ? `row ${v + 1}` : (COLOR_NAMES[v] ?? String(v));
+}
+
+const BASE_MS = {
+  assign: 750, reject: 650, prune: 650, wipeout: 1500, restore: 520,
+  unassign: 450, backtrack: 900, solution: 1200, start: 900, ac3: 2200, select: 1700, lcv: 1800,
+};
+const GAP_MS = 140;
+
+function describe(inst, e, ctx) {
+  const vn = (v) => valueName(inst, v);
+  const pair = (x, v) => `${x} = ${vn(v)}`;
+  switch (e.type) {
+    case 'start': return `Start: every variable has its full domain. ${ctx.manual ? 'Manual branch: Q tries blue before red.' : ''}`.trim();
+    case 'assign': return `Assign ${pair(e.var, e.value)}${ctx.manualVar === e.var ? ' (manual choice)' : ''}. Its own domain shrinks to {${vn(e.value)}} while it is assigned.`;
+    case 'reject': return `Try ${pair(e.var, e.value)}: it clashes with ${e.culprit} = ${vn(ctx.assignment[e.culprit])}. Try the next value.`;
+    case 'prune': return e.cause.arc
+      ? `Arc consistency (${e.cause.arc[0]} → ${e.cause.arc[1]}): ${vn(e.value)} for ${e.var} has no support left, so it is removed. Cause: ${pair(e.cause.assigned, e.cause.value)}.`
+      : `Forward checking: ${pair(e.cause.assigned, e.cause.value)} removes ${vn(e.value)} from ${e.var}'s domain.`;
+    case 'wipeout': return `${e.var} has no values left. The dead end is found now, before ${e.var}'s own turn comes. Undo the last assignment.`;
+    case 'restore': return `Undoing ${pair(e.cause.assigned, e.cause.value)}: put ${vn(e.value)} back into ${e.var}'s domain (it was removed because of ${pair(e.cause.assigned, e.cause.value)}).`;
+    case 'unassign': return `${e.var} = ${vn(e.value)} is withdrawn. Everything it caused has been put back.`;
+    case 'backtrack': return e.root
+      ? `Every value of ${e.var} failed, and ${e.var} is the first variable: the search is exhausted. This problem has no solution.`
+      : `Every value of ${e.var} failed. Backtrack: the previous variable must change.`;
+    case 'ac3': return `AC-3 alone, before any assignment: ${e.pruned} values removed, ${e.consistent ? 'no domain is empty' : 'a domain became empty'} (${e.checks} support checks, counted separately). ${e.consistent && e.pruned === 0 ? 'Every value has a support on every edge, yet that does not prove a solution exists.' : ''}`.trim();
+    case 'select': return explainSelect(e, ctx);
+    case 'lcv': return explainLcv(e, vn);
+    case 'solution': return `Solution: ${Object.entries(e.assignment).map(([x, v]) => pair(x, v)).join(', ')}.`;
+    default: return e.type;
+  }
+}
+
+const list = (xs) => (xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+// Why MRV (and degree) picked this variable. Ties are resolved exactly as the solver does:
+// fewest legal values, then most unassigned neighbors (mrv+degree), then declared order.
+function selectReason(sizes, chosen, select) {
+  const vars = Object.keys(sizes);
+  const min = Math.min(...vars.map((v) => sizes[v].size));
+  const fewest = vars.filter((v) => sizes[v].size === min);
+  if (fewest.length === 1) return { rule: 'mrv', fewest, top: fewest };
+  if (select !== 'mrv+degree') return { rule: 'order', fewest, top: fewest };
+  const maxDeg = Math.max(...fewest.map((v) => sizes[v].degree));
+  const top = fewest.filter((v) => sizes[v].degree === maxDeg);
+  return { rule: top.length === 1 ? 'degree' : 'order', fewest, top, maxDeg };
+}
+function explainSelect(e, ctx) {
+  const { sizes, var: x } = e, r = selectReason(sizes, x, ctx.select), k = sizes[x].size;
+  const cost = e.checksSpent ? ` Counting legal values cost ${plural(e.checksSpent, 'constraint check')}.` : '';
+  if (r.rule === 'mrv') return `Choose the next variable: ${x} has the fewest legal values left (${k}).${cost}`;
+  const tie = r.fewest.length === Object.keys(sizes).length ? `All unassigned variables tie at ${plural(k, 'legal value')}` : `${list(r.fewest)} tie at ${plural(k, 'legal value')}`;
+  if (r.rule === 'degree') return `Choose the next variable: ${tie}; ${x} has the most unassigned neighbors (${r.maxDeg}), so the degree rule picks it.${cost}`;
+  const deg = ctx.select === 'mrv+degree' && r.top.length < r.fewest.length ? `; ${list(r.top)} also tie on unassigned neighbors (${r.maxDeg})` : ctx.select === 'mrv+degree' ? ' and on unassigned neighbors' : '';
+  return `Choose the next variable: ${tie}${deg}. ${x} comes first in the declared order.${cost}`;
+}
+function explainLcv(e, vn) {
+  const sc = e.values.map((v) => e.scores[v]);
+  const cost = e.checksSpent ? ` (${plural(e.checksSpent, 'constraint check')})` : '';
+  if (sc.every((x) => x === sc[0])) return `Order ${e.var}'s values by how many options each would take from its neighbors${cost}: every value removes ${sc[0]}, a tie, so the default order stays.`;
+  return `Order ${e.var}'s values by how many options each would take from its neighbors${cost}: ${e.values.map((v) => `${vn(v)}: ${e.scores[v]}`).join(', ')}. Try ${vn(e.values[0])} first: it leaves the neighbors the most choice.`;
+}
+
+// inst: { name, kind: 'coloring'|'queens', model (parity-style json) }
+// options: { config: {select, order, infer}, manual: null | { var, order: [values] }, maxSteps }
+function buildRun(inst, { config, manual = null, maxSteps = 6000, preAC3 = false } = {}) {
+  const csp = makeCSP(inst.model);
+  const events = [];
+  const value_orderer = manual ? (v, a, d, c) => (v === manual.var ? manual.order.filter((x) => c.includes(x)).concat(c.filter((x) => !manual.order.includes(x))) : c) : null;
+  const stats = backtrack(csp, { ...config, value_orderer, onEvent: (e) => events.push(e), maxAssignments: 20000 });
+
+  // State that the steps snapshot.
+  const status = {}; // var -> value -> null | { by, byValue, step, arc }
+  for (const v of csp.variables) { status[v] = {}; for (const x of inst.model.domains[v]) status[v][x] = null; }
+  const assignment = {};
+  const stack = []; // [{ var, value, removed: [{var, value, restored}] }]
+  let counters = { backtracks: 0, assignments: 0, constraint_checks: 0, values_pruned: 0 };
+  const steps = [];
+  const snap = () => ({
+    status: JSON.parse(JSON.stringify(status)),
+    assignment: { ...assignment },
+    stack: stack.map((f) => ({ ...f, removed: f.removed.map((r) => ({ ...r })) })),
+    counters: { ...counters },
+  });
+  const ctx = { manual: !!manual, manualVar: manual?.var, assignment, select: config.select };
+  let lastSelect = null, prevChecks = 0;
+  steps.push({ type: 'start', caption: describe(inst, { type: 'start' }, ctx), ...snap() });
+  if (preAC3) {
+    // Separate, uncounted demonstration: AC-3 on the untouched problem (C's propagation-only experiment).
+    const r = ac3(csp);
+    const e = { type: 'ac3', pruned: r.values_pruned, consistent: r.consistent, checks: r.constraint_checks };
+    steps.push({ ...e, caption: describe(inst, e, ctx), ...snap() });
+  }
+  let truncated = false;
+  for (const e of events) {
+    if (steps.length >= maxSteps) { truncated = true; break; }
+    counters = e.counters;
+    const checksSpent = e.counters.constraint_checks - prevChecks;
+    prevChecks = e.counters.constraint_checks;
+    let step = null;
+    switch (e.type) {
+      case 'select':
+        if (!e.sizes) break; // static selection: nothing to explain
+        lastSelect = { var: e.var, sizes: e.sizes, reason: selectReason(e.sizes, e.var, config.select) };
+        step = { type: 'select', var: e.var, sizes: e.sizes, reason: lastSelect.reason, checksSpent };
+        break;
+      case 'lcv':
+        step = { type: 'lcv', var: e.var, values: e.values, scores: e.scores, choice: lastSelect?.var === e.var ? lastSelect : null, checksSpent };
+        break;
+      case 'assign':
+        assignment[e.var] = e.value;
+        stack.push({ var: e.var, value: e.value, removed: [] });
+        step = { type: 'assign', var: e.var, value: e.value };
+        break;
+      case 'reject':
+        step = { type: 'reject', var: e.var, value: e.value, culprit: e.culprit };
+        break;
+      case 'prune': {
+        status[e.var][e.value] = { by: e.cause.assigned, byValue: e.cause.value, step: steps.length, arc: e.cause.arc ?? null };
+        stack.at(-1).removed.push({ var: e.var, value: e.value, restored: false });
+        step = { type: 'prune', var: e.var, value: e.value, cause: e.cause };
+        break;
+      }
+      case 'wipeout':
+        step = { type: 'wipeout', var: e.var, by: e.by ?? null };
+        break;
+      case 'restore': {
+        status[e.var][e.value] = null;
+        const r = stack.at(-1).removed.findLast((x) => x.var === e.var && x.value === e.value && !x.restored);
+        if (r) r.restored = true;
+        step = { type: 'restore', var: e.var, value: e.value, cause: e.cause };
+        break;
+      }
+      case 'unassign':
+        delete assignment[e.var];
+        stack.pop();
+        step = { type: 'unassign', var: e.var, value: e.value };
+        break;
+      case 'backtrack':
+        step = { type: 'backtrack', var: e.var, root: e.depth === 0 };
+        break;
+      case 'solution':
+        step = { type: 'solution', assignment: e.assignment };
+        break;
+      default:
+        break; // select / order / lcv: folded into the next visible step
+    }
+    if (step) steps.push({ ...step, caption: describe(inst, { ...e, ...step }, ctx), ...snap() });
+  }
+  return { inst, config, manual, stats, steps, truncated, variables: csp.variables, neighbors: csp.neighbors };
+}
+
+// AE timeline format (present/shell/timeline-rt.mjs): { 事件, 段, 总长, 快进 }.
+// Model time = step number, so the time label can read "step k".
+function buildTimeline(run, { speedScale = 1 } = {}) {
+  const 段 = [], 事件 = [];
+  let p = 0;
+  const still = (len, t0, t1, i) => { 段.push({ 类: '静', 呈现起: p, 呈现止: p + len, 模型起: t0, 模型止: t1, 倍率: (t1 - t0) / len, 步: i }); p += len; };
+  still(500, 0, 0, 0);
+  run.steps.forEach((s, i) => {
+    const len = Math.round(BASE_MS[s.type] * speedScale);
+    段.push({ 类: '过渡', 事件: i, 种类: s.type, 呈现起: p, 时长: len, 呈现止: p + len, 模型起: i });
+    p += len;
+    still(i === run.steps.length - 1 ? 1200 : GAP_MS, i, i === run.steps.length - 1 ? i : i + 1, i + 1);
+    事件.push({ 类: s.type, 拍: i, 说明全: `Step ${i} · ${s.caption}`, 说明简: s.caption });
+  });
+  return { 事件, 段, 总长: p, 快进: { 倍率: 1 } };
+}
+
+// Counters as AE readouts (TL.读数): each changes halfway through its step's transition.
+const COUNTER_NAMES = [['backtracks', 'Backtracks'], ['assignments', 'Assignments'], ['constraint_checks', 'Constraint checks'], ['values_pruned', 'Values pruned']];
+function buildReadouts(run, TL) {
+  const starts = TL.段.filter((s) => s.类 === '过渡');
+  return COUNTER_NAMES.map(([key, label]) => {
+    const 变化 = [{ p: 0, m: 0, 词: null, 值: 0, 斜: 0 }];
+    run.steps.forEach((s, i) => {
+      const v = s.counters[key];
+      if (v !== 变化.at(-1).值) 变化.push({ p: starts[i].呈现起 + starts[i].时长 * 0.5, m: i, 词: null, 值: v, 斜: 0 });
+    });
+    return { 名: label, 单位: '', 概念变量: [key], 值名: '', 小数: 0, 变化 };
+  });
+}
+
+// --- demo/fig.js ---
+// Figure: constraint graph (or N-Queens board) with per-value domain chips, plus an undo stack.
+// Plain script (no imports): build.mjs inlines it. Needs 呈现(TL, p) from AE's timeline-rt.mjs.
+// The picture is a pure function of the presentation time p (AE principle P7):
+// before-state = snapshot of the previous step, after-state = this step, τ = progress.
+
+const VALUE_COLORS = ['#e03131', '#2f9e44', '#1c7ed6', '#f08c00'];
+const GRAY = '#cfcfc9', INK = '#1b1b1d', MUTED = '#6b6a64', HOT = '#e03131', PAPER = '#fbfbfa';
+const SVGNS = 'http://www.w3.org/2000/svg';
+const AUS_POS = { WA: [92, 200], NT: [222, 92], SA: [238, 250], Q: [370, 120], NSW: [392, 280], V: [318, 392], T: [404, 470] };
+
+function el(tag, attrs = {}, parent = null) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+const ease = (x) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x)));
+const win = (t, a, b) => ease((t - a) / (b - a));
+function mix(a, b, t) {
+  const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const x = h(a), y = h(b);
+  return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',') + ')';
+}
+function circleLayout(vars, cx, cy, r) {
+  const out = {};
+  vars.forEach((v, i) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / vars.length; out[v] = [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  return out;
+}
+
+// run: buildRun() result; TL: buildTimeline(run); host: DOM element to fill.
+// Returns { 画面(p), info(step) } and wires chip clicks to onChipInfo.
+function buildFigure(host, run, TL, { valueName, onChipInfo = () => {} } = {}) {
+  host.replaceChildren();
+  const { inst, steps, variables, neighbors } = run;
+  const queens = inst.kind === 'queens';
+  const domains = inst.model.domains;
+  const W = queens ? 520 : 500, H = queens ? 540 : 520;
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Constraint graph with domain chips', class: 'csp-svg' }, host);
+  const vn = (v) => valueName(inst, v);
+  const chips = {}; // var -> value -> { rect, tag, cx, cy }
+  const nodes = {}; // var -> { circle, label, ring, x, y }
+  const edges = {}; // "a|b" -> line
+  const ekey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  const causeLine = el('line', { class: 'cause', stroke: HOT, 'stroke-width': 2.2, 'stroke-dasharray': '5 4', opacity: 0 }, null);
+
+  if (!queens) {
+    const pos = inst.name === 'australia' ? AUS_POS : circleLayout(variables, W / 2, H / 2 - 10, Math.min(W, H) / 2 - 90);
+    const gEdges = el('g', {}, svg);
+    for (const a of variables) for (const b of neighbors[a]) {
+      if (a < b || !edges[ekey(a, b)]) {
+        const k = ekey(a, b);
+        if (edges[k]) continue;
+        edges[k] = el('line', { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], stroke: '#b9b7ae', 'stroke-width': 2 }, gEdges);
+      }
+    }
+    svg.appendChild(causeLine);
+    const gNodes = el('g', {}, svg);
+    for (const v of variables) {
+      const [x, y] = pos[v];
+      const ring = el('circle', { cx: x, cy: y, r: 31, fill: 'none', stroke: INK, 'stroke-width': 3, opacity: 0, 'data-node': v }, gNodes);
+      const circle = el('circle', { cx: x, cy: y, r: 24, fill: PAPER, stroke: INK, 'stroke-width': 2, 'data-bead': '', 'data-id': `node-${v}`, 'data-d': 48 }, gNodes);
+      const label = el('text', { x, y: y + 5, 'text-anchor': 'middle', 'font-size': v.length > 2 ? 12 : 14, 'font-weight': 700, fill: INK }, gNodes);
+      label.textContent = v;
+      nodes[v] = { circle, label, ring, x, y };
+      const vals = domains[v], cw = 22, gap = 4, total = vals.length * cw + (vals.length - 1) * gap;
+      chips[v] = {};
+      vals.forEach((val, i) => {
+        const cx = x - total / 2 + i * (cw + gap), cy = y + 32;
+        const g = el('g', { class: 'chip', 'data-var': v, 'data-val': val, tabindex: 0, role: 'button', 'aria-label': `${v}: ${vn(val)}` }, gNodes);
+        const rect = el('rect', { 'data-bead': '', 'data-id': `chip-${v}-${val}`, 'data-d': 22, x: cx, y: cy, width: cw, height: 15, rx: 3, fill: VALUE_COLORS[val] ?? '#888', stroke: '#ffffff', 'stroke-width': 1 }, g);
+        const strike = el('line', { x1: cx + 3, y1: cy + 12, x2: cx + cw - 3, y2: cy + 3, stroke: '#7a7973', 'stroke-width': 1.6, opacity: 0 }, g);
+        const tag = el('text', { x: cx + cw / 2, y: cy + 26, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: MUTED, opacity: 0 }, g);
+        chips[v][val] = { rect, strike, tag, g, x: cx + cw / 2, y: cy + 7, color: VALUE_COLORS[val] ?? '#888' };
+        g.addEventListener('click', () => onChipInfo(v, val));
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChipInfo(v, val); } });
+      });
+    }
+  } else {
+    // N-Queens: column c = variable Qc, row r = value r. The board IS the domain table.
+    const n = variables.length, cell = Math.min(52, Math.floor((W - 60) / n)), ox = (W - n * cell) / 2, oy = 54;
+    svg.appendChild(causeLine);
+    for (let r = 0; r < n; r++) { const t = el('text', { x: ox - 8, y: oy + r * cell + cell / 2 + 4, 'text-anchor': 'end', 'font-size': 12, fill: MUTED }, svg); t.textContent = `row ${r + 1}`; }
+    variables.forEach((v, c) => {
+      const lx = ox + c * cell + cell / 2;
+      const label = el('text', { x: lx, y: oy - 8, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: INK }, svg);
+      label.textContent = v;
+      const ring = el('rect', { x: ox + c * cell - 2, y: oy - 2, width: cell + 4, height: n * cell + 4, fill: 'none', stroke: INK, 'stroke-width': 3, opacity: 0, rx: 4, 'data-node': v }, svg);
+      const circle = el('rect', { x: ox + c * cell, y: oy, width: cell, height: n * cell, fill: 'none', stroke: 'none' }, svg);
+      nodes[v] = { circle, label, ring, x: lx, y: oy + (n * cell) / 2 };
+      chips[v] = {};
+      domains[v].forEach((r) => {
+        const x = ox + c * cell, y = oy + r * cell;
+        const g = el('g', { class: 'chip', 'data-var': v, 'data-val': r, tabindex: 0, role: 'button', 'aria-label': `${v}: ${vn(r)}` }, svg);
+        const base = (r + c) % 2 ? '#e9e6dc' : '#f7f5ee';
+        const rect = el('rect', { 'data-bead': '', 'data-id': `chip-${v}-${r}`, 'data-d': cell - 2, x: x + 1, y: y + 1, width: cell - 2, height: cell - 2, rx: 3, fill: base }, g);
+        const strike = el('line', { x1: x + 8, y1: y + cell - 8, x2: x + cell - 8, y2: y + 8, stroke: '#7a7973', 'stroke-width': 1.6, opacity: 0 }, g);
+        const tag = el('text', { x: x + cell / 2, y: y + cell - 6, 'text-anchor': 'middle', 'font-size': 9, fill: MUTED, opacity: 0 }, g);
+        const queen = el('text', { x: x + cell / 2, y: y + cell / 2 + 9, 'text-anchor': 'middle', 'font-size': Math.round(cell * 0.55), fill: INK, opacity: 0 }, g);
+        queen.textContent = '♛';
+        chips[v][r] = { rect, strike, tag, g, queen, x: x + cell / 2, y: y + cell / 2, color: base, live: '#ffffff' };
+        g.addEventListener('click', () => onChipInfo(v, r));
+        g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onChipInfo(v, r); } });
+      });
+    });
+  }
+
+  svg.appendChild(causeLine); // on top of chips and nodes
+
+  // Heuristic overlays: a badge per variable (MRV: legal values left · degree: unassigned neighbors)
+  // and a score per value (LCV: options it would take from neighbors). Hidden unless a choice is being explained.
+  const BLUE = '#1971c2';
+  const gHeur = el('g', { class: 'heur', 'pointer-events': 'none' }, svg);
+  const badges = {};
+  const cellW = queens ? Math.min(52, Math.floor((W - 60) / variables.length)) : 0;
+  const leftLabel = queens ? el('text', { x: (W - variables.length * cellW) / 2 - 6, y: 54 - 30 + 3.5, 'text-anchor': 'end', 'font-size': 11, fill: MUTED, opacity: 0 }, gHeur) : null;
+  if (leftLabel) leftLabel.textContent = 'left:';
+  for (const v of variables) {
+    const n = nodes[v];
+    const bx = n.x, by = queens ? 54 - 30 : n.y - 44;
+    const g = el('g', { opacity: 0, 'data-badge': v }, gHeur);
+    const bw = queens ? Math.min(40, cellW - 6) : 92;
+    const bg = el('rect', { x: bx - bw / 2, y: by - 10, width: bw, height: 18, rx: 9, fill: '#ffffff', stroke: '#b9b7ae', 'stroke-width': 1 }, g);
+    const tx = el('text', { x: bx, y: by + 3.5, 'text-anchor': 'middle', 'font-size': 11, fill: MUTED }, g);
+    badges[v] = { g, bg, tx };
+  }
+  const scores = {};
+  for (const v of variables) {
+    scores[v] = {};
+    for (const val of domains[v]) {
+      const c = chips[v][val];
+      const tx = el('text', { x: c.x, y: c.y + 4, 'text-anchor': 'middle', 'font-size': queens ? 14 : 11, 'font-weight': 700, fill: queens ? INK : '#ffffff', stroke: queens ? 'none' : 'rgba(0,0,0,.35)', 'stroke-width': 0.6, opacity: 0 }, gHeur);
+      scores[v][val] = tx;
+    }
+  }
+  // Rule lines: top-left on the graph; below the board on N-Queens (the board's top holds the badges).
+  const boardBottom = queens ? 54 + variables.length * cellW : 0;
+  const rule = el('text', { x: 8, y: queens ? boardBottom + 22 : 16, 'font-size': 12, fill: INK, opacity: 0 }, gHeur);
+  const rule2 = el('text', { x: 8, y: queens ? boardBottom + 38 : 31, 'font-size': 12, fill: INK, opacity: 0 }, gHeur);
+  const first = el('text', { 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: BLUE, opacity: 0 }, gHeur);
+  first.textContent = '1st';
+  const ruleText = (kind) => kind === 'lcv'
+    ? (queens ? ['Number = squares this row would take from the other columns.', 'Fewest is tried first; a tie goes to the top row.'] : ['Number = options this value would take from the neighbors.', 'Fewest is tried first; a tie keeps red, green, blue order.'])
+    : queens ? ['Number = rows still possible in each column.', 'Fewest wins; a tie goes to the leftmost column.']
+      : run.config.select === 'mrv+degree' ? ['left = legal values · nbr = unassigned neighbors.', 'Fewest left wins; tie → most nbr; tie → listed order.']
+        : ['left = legal values. Fewest left wins;', 'a tie goes to the listed order.'];
+  const setRule = (kind, op) => {
+    const [a, b] = ruleText(kind);
+    rule.textContent = a; rule2.textContent = b; rule.setAttribute('opacity', op); rule2.setAttribute('opacity', op);
+  };
+  function drawHeuristics(s, before, t) {
+    rule.setAttribute('opacity', 0); rule2.setAttribute('opacity', 0); first.setAttribute('opacity', 0);
+    for (const v of variables) badges[v].g.setAttribute('opacity', 0);
+    if (leftLabel) leftLabel.setAttribute('opacity', 0);
+    for (const v of variables) for (const val of domains[v]) scores[v][val].setAttribute('opacity', 0);
+    // Which explanation is on screen, and how visible.
+    let sel = null, selOp = 0, lcv = null, lcvOp = 0;
+    if (s.type === 'select') { sel = s; selOp = win(t, 0, 0.25); }
+    else if (s.type === 'lcv') { sel = s.choice; selOp = 1 - 0.6 * win(t, 0.5, 1); lcv = s; lcvOp = win(t, 0, 0.25); }
+    else if (before && before.type === 'select') { sel = before; selOp = 1 - win(t, 0, 0.35); }
+    else if (before && before.type === 'lcv') { sel = before.choice; selOp = 0.4 * (1 - win(t, 0, 0.35)); lcv = before; lcvOp = 1 - win(t, 0, 0.35); }
+    if (sel && selOp > 0) {
+      const r = sel.reason, deg = run.config.select === 'mrv+degree' && !queens;
+      for (const [v, z] of Object.entries(sel.sizes)) {
+        const b = badges[v], inFew = r.fewest.includes(v), win1 = v === sel.var;
+        b.tx.textContent = queens ? `${z.size}` : deg ? `${z.size} left · ${z.degree} nbr` : `${z.size} left`;
+        b.tx.setAttribute('fill', win1 ? '#ffffff' : inFew ? INK : MUTED);
+        b.tx.setAttribute('font-weight', inFew ? 700 : 400);
+        b.bg.setAttribute('fill', win1 ? BLUE : '#ffffff');
+        b.g.setAttribute('data-win', win1 ? '1' : '0');
+        b.bg.setAttribute('stroke', win1 ? BLUE : inFew ? INK : '#b9b7ae');
+        b.g.setAttribute('opacity', selOp);
+      }
+      if (leftLabel) leftLabel.setAttribute('opacity', selOp);
+      if (!lcv || lcvOp <= 0) setRule('select', selOp);
+      if (s.type === 'select' || s.type === 'lcv') { const n = nodes[sel.var]; n.ring.setAttribute('opacity', s.type === 'select' ? win(t, 0.45, 0.8) : 1); n.ring.setAttribute('stroke', BLUE); }
+    }
+    if (lcv && lcvOp > 0) {
+      const best = Math.min(...lcv.values.map((x) => lcv.scores[x]));
+      for (const val of lcv.values) {
+        const tx = scores[lcv.var][val];
+        tx.textContent = lcv.scores[val];
+        tx.setAttribute('data-score', `${lcv.var}:${val}`);
+        const top = lcv.scores[val] === best;
+        tx.setAttribute('fill', queens ? (top ? BLUE : MUTED) : '#ffffff');
+        tx.setAttribute('font-size', (queens ? 14 : 11) + (top ? 3 : 0));
+        tx.setAttribute('opacity', lcvOp);
+      }
+      const c0 = chips[lcv.var][lcv.values[0]];
+      first.setAttribute('x', queens ? c0.x + cellW / 2 - 12 : c0.x); first.setAttribute('y', queens ? c0.y - cellW / 2 + 13 : c0.y + 20);
+      first.setAttribute('opacity', lcvOp);
+      setRule('lcv', lcvOp);
+    }
+  }
+
+  // Undo stack (HTML, beside the SVG).
+  const stackBox = document.createElement('div');
+  stackBox.className = 'stack';
+  stackBox.innerHTML = '<h3>Undo stack <span class="muted">(newest on top)</span></h3><ol></ol><p class="muted stack-empty"></p>';
+  host.appendChild(stackBox);
+  const stackList = stackBox.querySelector('ol'), stackEmpty = stackBox.querySelector('.stack-empty');
+  let stackShown = null;
+
+  function chipColor(v, val, st, assignment) {
+    const c = chips[v][val];
+    if (st) return GRAY;
+    if (queens) return c.color;
+    return c.color;
+  }
+  function drawChip(v, val, before, after, t, assignmentAfter, focusVar) {
+    const c = chips[v][val], b = before.status[v][val], a = after.status[v][val];
+    const k = b && !a ? 1 - t : !b && a ? t : a ? 1 : 0; // 1 = fully pruned
+    c.rect.setAttribute('fill', mix(c.color, GRAY, k));
+    c.strike.setAttribute('opacity', k);
+    const who = a || b;
+    c.tag.textContent = who ? who.by : '';
+    c.tag.setAttribute('opacity', k);
+    // Singleton restriction while assigned: other values are set aside (outline), not pruned.
+    const asideOf = (st) => { const x = st.assignment[v]; return x !== undefined && x !== val && !st.status[v][val] ? 1 : 0; };
+    const ak = asideOf(before) + (asideOf(after) - asideOf(before)) * t; // 1 = set aside, blended like every other change
+    // Set aside (variable assigned to another value): hollow dashed outline, clearly unlike a gray pruned chip.
+    if (!queens) {
+      if (ak > 0 && k === 0) { c.rect.setAttribute('fill', mix(c.color, '#ffffff', ak)); c.rect.setAttribute('stroke', mix('#ffffff', c.color, ak)); }
+      else c.rect.setAttribute('stroke', '#ffffff');
+      c.rect.setAttribute('stroke-width', 1 + ak);
+      c.rect.setAttribute('stroke-dasharray', ak > 0.5 ? '3 2' : 'none');
+      c.rect.setAttribute('fill-opacity', 1);
+    } else c.rect.setAttribute('fill-opacity', 1 - 0.55 * ak);
+    if (queens) c.queen.setAttribute('opacity', (t < 0.5 ? before : after).assignment[v] === val ? 1 : 0);
+  }
+
+  const firstAssign = steps.findIndex((x) => x.type === 'assign');
+  let everAssigned = false;
+  function renderStack(st, hiVar, hiVal, mode) {
+    const key = JSON.stringify(st.stack) + hiVar + hiVal + mode + everAssigned;
+    if (key === stackShown) return;
+    stackShown = key;
+    stackEmpty.hidden = st.stack.length > 0;
+    stackEmpty.textContent = !everAssigned ? 'Empty: nothing assigned yet.' : 'Empty: every assignment has been undone.';
+    stackList.replaceChildren(...st.stack.slice().reverse().map((f, i) => {
+      const li = document.createElement('li');
+      if (i === 0) li.className = 'top';
+      const items = f.removed.map((r) => {
+        const hot = r.var === hiVar && r.value === hiVal;
+        return `<span class="rm${r.restored ? ' back' : ''}${hot ? ' hot' : ''}">${r.var}:${vn(r.value)}</span>`;
+      }).join(' ');
+      li.innerHTML = `<b>${f.var} = ${vn(f.value)}</b>${f.removed.length ? ' removed ' + items : ' <span class="muted">removed nothing</span>'}`;
+      return li;
+    }));
+  }
+
+  function 画面(p) {
+    const h = 呈现(TL, p);
+    let i, t;
+    if (h.过渡) { i = h.过渡.事件; t = h.过渡.τ / h.过渡.时长; } else { i = Math.max(0, h.步 - 1); t = 1; }
+    const after = steps[i], before = steps[Math.max(0, i - 1)] ?? after, s = after;
+    const tt = i === 0 ? 1 : t;
+    for (const v of variables) for (const val of domains[v]) drawChip(v, val, before, after, tt, after.assignment);
+    // Nodes: fill = assigned value color.
+    for (const v of variables) {
+      const n = nodes[v], ba = before.assignment[v], aa = after.assignment[v];
+      if (!queens) {
+        const from = ba === undefined ? PAPER : VALUE_COLORS[ba], to = aa === undefined ? PAPER : VALUE_COLORS[aa];
+        n.circle.setAttribute('fill', from === to ? to : mix(from, to, tt));
+        n.label.setAttribute('fill', (tt < 0.5 ? ba : aa) === undefined ? INK : '#ffffff');
+        n.circle.setAttribute('stroke', INK); n.circle.setAttribute('stroke-width', 2);
+      }
+      n.ring.setAttribute('opacity', 0);
+      n.ring.setAttribute('stroke', INK);
+      n.ring.setAttribute('stroke-dasharray', 'none');
+    }
+    for (const k in edges) { edges[k].setAttribute('stroke', '#b9b7ae'); edges[k].setAttribute('stroke-width', 2); }
+    causeLine.setAttribute('opacity', 0);
+    let hiVar = null, hiVal = null;
+    const pulse = (x) => Math.max(0, Math.sin(Math.PI * x * 3)); // three flashes over the transition
+    switch (s.type) {
+      case 'assign': nodes[s.var].ring.setAttribute('opacity', 1); break;
+      case 'reject': {
+        const n = nodes[s.var]; n.ring.setAttribute('opacity', 1); n.ring.setAttribute('stroke', HOT);
+        if (!queens && s.culprit) { const e = edges[ekey(s.var, s.culprit)]; e.setAttribute('stroke', HOT); e.setAttribute('stroke-width', 2 + 3 * (1 - Math.abs(2 * t - 1))); }
+        if (queens && s.culprit) { const a = chips[s.var][s.value], b = chips[s.culprit][after.assignment[s.culprit]]; causeLine.setAttribute('x1', a.x); causeLine.setAttribute('y1', a.y); causeLine.setAttribute('x2', b.x); causeLine.setAttribute('y2', b.y); causeLine.setAttribute('opacity', 1 - Math.abs(2 * t - 1)); }
+        break;
+      }
+      case 'prune': {
+        const from = nodes[s.cause.assigned], c = chips[s.var][s.value];
+        const fx = queens ? chips[s.cause.assigned][s.cause.value].x : from.x, fy = queens ? chips[s.cause.assigned][s.cause.value].y : from.y;
+        causeLine.setAttribute('x1', fx); causeLine.setAttribute('y1', fy); causeLine.setAttribute('x2', c.x); causeLine.setAttribute('y2', c.y);
+        causeLine.setAttribute('opacity', Math.min(1, 3 * t) * (1 - win(t, 0.75, 1)));
+        hiVar = s.var; hiVal = s.value;
+        break;
+      }
+      case 'wipeout': {
+        const n = nodes[s.var], k = pulse(t);
+        if (!queens) { n.circle.setAttribute('stroke', mix(INK, HOT, k)); n.circle.setAttribute('stroke-width', 2 + 4 * k); n.circle.setAttribute('fill', mix(PAPER, '#ffc9c9', k)); }
+        n.ring.setAttribute('opacity', k); n.ring.setAttribute('stroke', HOT);
+        break;
+      }
+      case 'restore': {
+        hiVar = s.var; hiVal = s.value;
+        const n = nodes[s.cause.assigned]; // the assignment being undone
+        n.ring.setAttribute('opacity', 1); n.ring.setAttribute('stroke', '#adb5bd');
+        break;
+      }
+      case 'unassign': nodes[s.var].ring.setAttribute('opacity', 1 - t); break;
+      case 'backtrack': { const n = nodes[s.var]; n.ring.setAttribute('opacity', 1 - Math.abs(2 * t - 1)); n.ring.setAttribute('stroke', '#868e96'); break; }
+      case 'ac3': for (const v of variables) { nodes[v].ring.setAttribute('opacity', 0.5 * (1 - Math.abs(2 * t - 1))); nodes[v].ring.setAttribute('stroke', '#1971c2'); } for (const k in edges) edges[k].setAttribute('stroke', mix('#b9b7ae', '#1971c2', 1 - Math.abs(2 * t - 1))); break;
+      case 'solution': for (const v of variables) { nodes[v].ring.setAttribute('opacity', tt); nodes[v].ring.setAttribute('stroke', '#2f9e44'); } break;
+      default: break;
+    }
+    everAssigned = firstAssign >= 0 && (i > firstAssign || (i === firstAssign && tt >= 0.5));
+    drawHeuristics(s, i > 0 ? before : null, tt);
+    renderStack(tt < 0.5 && (s.type === 'assign' || s.type === 'unassign') ? before : after, hiVar, hiVal, s.type);
+    return i;
+  }
+
+  // Provenance of a chip at step i: when it was removed and when it comes back.
+  function chipStory(v, val, i) {
+    const st = steps[i].status[v][val];
+    if (!st) {
+      const next = steps.findIndex((x, k) => k > i && x.type === 'prune' && x.var === v && x.value === val);
+      return `${v}: ${vn(val)} is still possible at step ${i}.` + (next > 0 ? ` It will be removed at step ${next} by ${steps[next].cause.assigned} = ${vn(steps[next].cause.value)}.` : ' It is never removed later in this run.');
+    }
+    const back = steps.findIndex((x, k) => k > i && x.type === 'restore' && x.var === v && x.value === val);
+    const how = st.arc ? `arc consistency on ${st.arc[0]} → ${st.arc[1]}` : 'forward checking';
+    return `${v}: ${vn(val)} was removed at step ${st.step} by ${st.by} = ${vn(st.byValue)} (${how}).` + (back > 0 ? ` It comes back at step ${back}, when ${st.by} = ${vn(st.byValue)} is undone.` : ' It is not put back before the run ends.');
+  }
+  return { 画面, chipStory };
+}
+
+// --- demo/player.js ---
+// Player: picks an instance / configuration / scene, rebuilds the run and timeline, and plays it.
+// Unlike AE's shell (one timeline baked in at build time), inputs can change at run time.
+// Uses AE's pure timeline queries 段序 / 呈现 / 已播事件数 (inlined from timeline-rt.mjs).
+
+const CONFIG_TEXT = {
+  C0: 'C0 · plain backtracking', C1: 'C1 · + MRV', C2: 'C2 · + MRV + degree', C3: 'C3 · + forward checking',
+  C4: 'C4 · MAC instead of FC', C5: 'C5 · MAC + LCV',
+};
+
+function queensModel(n) {
+  const variables = Array.from({ length: n }, (_, i) => `Q${i}`);
+  return {
+    name: n === 8 ? 'nqueens8' : `nqueens${n}`, kind: 'queens',
+    model: { variables, domains: Object.fromEntries(variables.map((v) => [v, Array.from({ length: n }, (_, i) => i)])), neighbors: Object.fromEntries(variables.map((v) => [v, variables.filter((o) => o !== v)])), constraint: 'queens' },
+    python: n === 8 ? INSTANCES.find((x) => x.name === 'nqueens8').python : null,
+  };
+}
+
+// Which counters a step changes (AE's cards dim the rest; same idea, per step).
+const FOCUS = {
+  assign: ['assignments', 'constraint_checks'], reject: ['assignments', 'constraint_checks'],
+  prune: ['values_pruned', 'constraint_checks'], restore: ['values_pruned'], wipeout: ['values_pruned'],
+  backtrack: ['backtracks'], unassign: [], solution: null, start: null, ac3: [],
+  select: ['constraint_checks'], lcv: ['constraint_checks'],
+};
+
+const PRESETS = [
+  { id: 'australia', label: 'Australia map (3 colors)' },
+  { id: 'triangle2', label: 'Triangle, 2 colors (unsolvable)' },
+  { id: 'k4', label: 'K4, 3 colors (unsolvable)' },
+  { id: 'random_5_6_3_7', label: 'Random graph (5 nodes, 6 edges, 3 colors, seed 7)' },
+  { id: 'queens', label: 'N-Queens' },
+];
+
+const SCENES = [
+  {
+    id: 'fc-early', title: 'Forward checking finds the dead end early',
+    hint: 'WA = red, NT = green. Then Q is manually tried with blue first. Forward checking removes blue from SA: SA is empty, so this branch fails right away. Watch the gray chips come back one by one when Q = blue is undone.',
+    preset: 'australia', config: { select: 'static', order: 'static', infer: 'fc' }, manual: { var: 'Q', order: [2, 0, 1] },
+  },
+  {
+    id: 'no-fc-late', title: 'Without forward checking, the dead end is found late',
+    hint: 'Same choices, no forward checking. Nothing is removed in advance, so the search walks into SA and fails there, value by value.',
+    preset: 'australia', config: { select: 'static', order: 'static', infer: 'none' }, manual: { var: 'Q', order: [2, 0, 1] },
+  },
+  {
+    id: 'triangle', title: 'Arc consistent, still unsolvable',
+    hint: 'Before any assignment, AC-3 removes nothing here: every value has a support on every edge. The triangle still has no 2-coloring. Only search (with MAC) proves it.',
+    preset: 'triangle2', config: { select: 'mrv+degree', order: 'static', infer: 'mac' }, manual: null, preAC3: true,
+  },
+  {
+    id: 'mrv-degree', title: 'MRV and degree: why SA goes first',
+    hint: 'Before each choice, every unassigned region shows how many legal colors it has left and how many unassigned neighbors. Fewest values wins; a tie goes to the most neighbors; a further tie to the declared order. Counting is not free: watch the constraint checks.',
+    preset: 'australia', config: { select: 'mrv+degree', order: 'static', infer: 'fc' }, manual: null,
+  },
+  {
+    id: 'lcv-queens', title: 'LCV: which row to try first',
+    hint: 'After a column is chosen, each of its rows shows how many squares it would take away from the other columns. LCV tries the smallest number first, to leave the rest of the board the most room. On the Australia map every color ties, so LCV is shown here.',
+    preset: 'queens', n: 8, config: { select: 'mrv+degree', order: 'lcv', infer: 'fc' }, manual: null,
+  },
+  {
+    id: 'queens-fc', title: '8 queens with forward checking',
+    hint: 'Each queen grays out the squares it attacks in later columns. Compare the counters with C0 using the configuration menu.',
+    preset: 'queens', n: 8, config: { select: 'mrv+degree', order: 'static', infer: 'fc' }, manual: null,
+  },
+];
+
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const state = { preset: 'australia', n: 8, configId: 'C3', custom: null, manual: false, scene: null, speed: 1 };
+  let run, TL, fig, p = 0, playing = false, last = 0, frame = 0, shownStep = -1, goal = null, lastAsg = null;
+
+  function instanceFor() {
+    if (state.preset === 'queens') return queensModel(state.n);
+    return INSTANCES.find((x) => x.name === state.preset);
+  }
+  function currentConfig() { return state.custom ?? CONFIGS[state.configId]; }
+
+  function rebuild({ autoplay = true } = {}) {
+    stop();
+    const inst = instanceFor();
+    const manual = state.manual && inst.name === 'australia' ? { var: 'Q', order: [2, 0, 1] } : null;
+    const scene = state.scene ? SCENES.find((s) => s.id === state.scene) : null;
+    run = buildRun(inst, { config: currentConfig(), manual: scene ? scene.manual : manual, maxSteps: 4000, preAC3: !!scene?.preAC3 });
+    TL = buildTimeline(run);
+    fig = buildFigure($('fig'), run, TL, { valueName, onChipInfo: showChip });
+    $('slider').max = Math.round(TL.总长);
+    p = 0; shownStep = -1; goal = null; lastAsg = null;
+    $('chipinfo').textContent = 'Click any domain chip to see who removed it and when it comes back.';
+    $('card-t').textContent = scene ? scene.title : 'Free exploration';
+    $('card-hint').textContent = scene ? scene.hint : 'Pick a problem and a configuration. Counters are computed exactly as in the Python solver (docs/API.md).';
+    $('trunc').hidden = !run.truncated;
+    renderParity();
+    render(true);
+    playing = autoplay; if (playing) runLoop();
+  }
+
+  function renderParity() {
+    const inst = run.inst, cfg = run.config;
+    const id = Object.keys(CONFIGS).find((k) => JSON.stringify(CONFIGS[k]) === JSON.stringify(cfg));
+    const box = $('parity');
+    if (run.manual) { box.textContent = 'Manual branch: value order changed on purpose, so these counters are not compared with the reference.'; box.className = 'parity muted'; return; }
+    if (!inst.python || !id) { box.textContent = 'No Python reference for this combination.'; box.className = 'parity muted'; return; }
+    const want = inst.python[id], got = run.stats;
+    const keys = ['backtracks', 'assignments', 'constraint_checks', 'values_pruned'];
+    const ok = keys.every((k) => want[k] === got[k]);
+    box.innerHTML = `Python reference (${id}): ${keys.map((k) => want[k]).join(' / ')} &nbsp;${ok ? '<b class="ok">✓ final counters match</b>' : '<b class="bad">✗ differs</b>'}`;
+    box.className = 'parity';
+  }
+
+  function showChip(v, val) {
+    const i = currentStep();
+    $('chipinfo').textContent = fig.chipStory(v, val, i);
+  }
+  function currentStep() { const h = 呈现(TL, p); return h.过渡 ? h.过渡.事件 : Math.max(0, h.步 - 1); }
+
+  function render(force) {
+    const i = fig.画面(p);
+    $('slider').value = Math.round(p);
+    $('tlabel').textContent = `Step ${i} / ${run.steps.length - 1}`;
+    // Current partial assignment: same moment as the picture (assignments flip halfway through their step).
+    const hh = 呈现(TL, p), mid = hh.过渡 ? hh.过渡.τ / hh.过渡.时长 : 1;
+    const shownSt = mid < 0.5 && i > 0 ? run.steps[i - 1] : run.steps[i];
+    const asgKey = JSON.stringify(shownSt.assignment);
+    if (asgKey !== lastAsg) {
+      lastAsg = asgKey;
+      const COLORS = ['#e03131', '#2f9e44', '#1c7ed6', '#f08c00'];
+      $('asg').innerHTML = run.variables.map((v) => {
+        const x = shownSt.assignment[v];
+        if (x === undefined) return `<span class="un">${v} = –</span>`;
+        const dot = run.inst.kind === 'queens' ? '' : `<i style="background:${COLORS[x] ?? '#888'}"></i>`;
+        return `<span>${dot}${v} = ${valueName(run.inst, x)}</span>`;
+      }).join('');
+      $('asg').setAttribute('aria-label', `Assigned: ${Object.keys(shownSt.assignment).length} of ${run.variables.length}`);
+    }
+    const c = run.steps[i].counters;
+    for (const [k] of COUNTER_NAMES) $('c-' + k).textContent = c[k];
+    const focus = FOCUS[run.steps[i].type] ?? null;
+    for (const [k] of COUNTER_NAMES) $('c-' + k).parentNode.classList.toggle('dim', !!focus && !focus.includes(k));
+    const n = 已播事件数(TL, p);
+    if (n !== shownStep || force) {
+      $('now').textContent = n ? TL.事件[n - 1].说明简 : 'Ready.';
+      const hist = [];
+      for (let j = n - 2; j >= Math.max(0, n - 9); j--) hist.push(`<li><span class="sn">${j}</span> ${TL.事件[j].说明简}</li>`);
+      $('hist').innerHTML = hist.join('');
+      shownStep = n;
+    }
+    $('play').textContent = playing ? '❚❚ Pause' : '▶ Play';
+  }
+
+  function tick(now) {
+    frame = 0;
+    const dt = last ? Math.min(now - last, 1000 / 60) : 0; // at most 1/60 s per drawn frame (AE shell rule)
+    last = now;
+    if (goal !== null) {
+      const d = goal - p, st = Math.sign(d) * dt * Math.max(1, state.speed);
+      if (Math.abs(st) >= Math.abs(d)) { p = goal; goal = null; } else p += st;
+    } else if (playing) {
+      p = Math.min(TL.总长, p + dt * state.speed);
+      if (p >= TL.总长) playing = false;
+    }
+    render();
+    if ((playing || goal !== null) && !document.hidden) frame = requestAnimationFrame(tick);
+  }
+  function runLoop() { if (!frame) { last = 0; frame = requestAnimationFrame(tick); } }
+  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+  const starts = () => TL.段.filter((s) => s.类 === '过渡').map((s) => s.呈现起);
+  const glide = (q) => { playing = false; goal = Math.max(0, Math.min(TL.总长, q)); runLoop(); };
+
+  // Controls
+  $('play').onclick = () => { if (!playing && p >= TL.总长) p = 0; playing = !playing; goal = null; render(true); if (playing) runLoop(); else stop(); };
+  $('next').onclick = () => glide(starts().find((x) => x > p + 1) ?? TL.总长);
+  $('prev').onclick = () => glide([...starts()].reverse().find((x) => x < p - 1) ?? 0);
+  $('reset').onclick = () => { playing = false; goal = null; stop(); p = 0; render(true); };
+  $('slider').oninput = (e) => { playing = false; goal = null; stop(); p = +e.target.value; render(true); };
+  $('speed').oninput = (e) => { state.speed = [0.25, 0.5, 1, 2, 4, 8, 16, 32][+e.target.value]; $('speedv').textContent = state.speed + '×'; };
+  document.addEventListener('keydown', (e) => {
+    if (['INPUT', 'SELECT'].includes(e.target?.tagName) && e.key !== ' ') return;
+    if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); $('next').click(); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); $('prev').click(); }
+  });
+
+  // Inputs
+  $('preset').innerHTML = PRESETS.map((x) => `<option value="${x.id}">${x.label}</option>`).join('');
+  $('config').innerHTML = Object.keys(CONFIGS).map((k) => `<option value="${k}">${CONFIG_TEXT[k]}</option>`).join('') + '<option value="custom">Custom…</option>';
+  $('scenes').innerHTML = SCENES.map((s, i) => `<button data-scene="${s.id}"><span class="no">${i + 1}</span> ${s.title}</button>`).join('');
+  const syncInputs = () => {
+    $('preset').value = state.preset; $('nwrap').hidden = state.preset !== 'queens'; $('n').value = state.n; $('nv').textContent = state.n;
+    $('config').value = state.custom ? 'custom' : state.configId;
+    $('custom').hidden = !state.custom;
+    const c = currentConfig(); $('sel').value = c.select; $('ord').value = c.order; $('inf').value = c.infer;
+    $('manualwrap').hidden = state.preset !== 'australia'; $('manual').checked = state.manual;
+    document.querySelectorAll('[data-scene]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scene === state.scene)));
+  };
+  const free = () => { state.scene = null; };
+  $('preset').onchange = (e) => { free(); state.preset = e.target.value; if (state.preset !== 'australia') state.manual = false; syncInputs(); rebuild(); };
+  $('n').oninput = (e) => { free(); state.n = +e.target.value; syncInputs(); rebuild(); };
+  $('config').onchange = (e) => { free(); if (e.target.value === 'custom') state.custom = { ...currentConfig() }; else { state.custom = null; state.configId = e.target.value; } syncInputs(); rebuild(); };
+  for (const [id, key] of [['sel', 'select'], ['ord', 'order'], ['inf', 'infer']]) $(id).onchange = (e) => { free(); state.custom = { ...currentConfig(), [key]: e.target.value }; syncInputs(); rebuild(); };
+  $('manual').onchange = (e) => { free(); state.manual = e.target.checked; if (state.manual) state.custom = { select: 'static', order: 'static', infer: currentConfig().infer }; syncInputs(); rebuild(); };
+  document.querySelectorAll('[data-scene]').forEach((b) => b.onclick = () => {
+    const s = SCENES.find((x) => x.id === b.dataset.scene);
+    state.scene = s.id; state.preset = s.preset; state.n = s.n ?? state.n; state.custom = { ...s.config }; state.manual = !!s.manual;
+    syncInputs(); rebuild();
+  });
+
+  // Test hooks (same names as AE's shell, so AE's browser checks can drive this page).
+  window.__seek = (q) => { playing = false; goal = null; stop(); p = Math.max(0, Math.min(TL.总长, q)); render(true); return p; };
+  window.__play = (q, sp) => { goal = null; if (q !== undefined) p = q; if (sp) state.speed = sp; playing = true; render(true); runLoop(); };
+  window.__state = () => ({ p, playing, speed: state.speed, step: currentStep(), scene: state.scene });
+  Object.defineProperty(window, '__TL', { get: () => TL });
+  window.__run = () => ({ stats: run.stats, steps: run.steps.length, config: run.config, manual: run.manual, instance: run.inst.name });
+  window.__scene = (id) => document.querySelector(`[data-scene="${id}"]`).click();
+
+  const want = (location.hash.match(/scene=([\w-]+)/) || [])[1];
+  const s0 = SCENES.find((x) => x.id === want) ?? SCENES[0];
+  state.scene = s0.id; state.preset = s0.preset; state.n = s0.n ?? state.n; state.custom = { ...s0.config }; state.manual = !!s0.manual;
+  syncInputs(); rebuild({ autoplay: false });
+})();
+
+</script>
+</body>
+</html>
