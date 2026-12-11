@@ -1,0 +1,29 @@
+{
+  "effort": "medium",
+  "instances": {
+    "nc11_20_s1": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_20_s11": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_20_s2": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_20_s3": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_20_s39": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_20_s4": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_21_s2": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_21_s4": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_21_s5": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_21_s6": "K4-free; exhaustive enumeration of all 3^11 assignments",
+    "nc11_21_s7": "K4-free; exhaustive enumeration of all 3^11 assignments"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai",
+  "repeats": 5,
+  "restricted": null,
+  "revision": "1af29ef",
+  "source_sha256": {
+    "csp/checker.py": "ea614329d3f2ec3d",
+    "csp/problems.py": "0c82468baa13f293",
+    "csp/solver.py": "a9ce668a71989681"
+  },
+  "temperature": 0.0,
+  "timestamp": "2026-12-02T08:54:06.376541+00:00",
+  "truth_source": "results/known_answers.md"
+}

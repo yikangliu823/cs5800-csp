@@ -15,8 +15,8 @@ import hashlib
 import json
 import os
 import pathlib
-import shlex
 import subprocess
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -44,6 +44,10 @@ class Reply:
     completion_tokens: int | None
     latency_s: float
     attempts: int
+    reasoning_tokens: int | None = None
+    # "length" (OpenAI) or "max_tokens" (Anthropic) means the reply was cut off
+    # at the token cap, which for a reasoning model can leave no answer at all.
+    finish_reason: str | None = None
 
 
 def api_key(provider: str) -> str:
@@ -118,7 +122,9 @@ class Client:
                 payload["temperature"] = self.temperature
         return {"headers": headers, "json": payload}
 
-    def _parse(self, body: Mapping[str, object]) -> tuple[str, int | None, int | None]:
+    def _parse(
+        self, body: Mapping[str, object]
+    ) -> tuple[str, int | None, int | None, int | None, str | None]:
         if self.provider == "anthropic":
             blocks = body.get("content") or []
             text = "".join(
@@ -131,14 +137,25 @@ class Client:
                 text,
                 usage.get("input_tokens"),
                 usage.get("output_tokens"),
+                None,
+                body.get("stop_reason"),
             )
         choices = body.get("choices") or []
         text = ""
+        finish = None
         if choices and isinstance(choices[0], Mapping):
             message = choices[0].get("message") or {}
             text = message.get("content") or ""
+            finish = choices[0].get("finish_reason")
         usage = body.get("usage") or {}
-        return text, usage.get("prompt_tokens"), usage.get("completion_tokens")
+        details = usage.get("completion_tokens_details") or {}
+        return (
+            text,
+            usage.get("prompt_tokens"),
+            usage.get("completion_tokens"),
+            details.get("reasoning_tokens"),
+            finish,
+        )
 
     def complete(self, system: str, user: str) -> Reply:
         """Call the model, retrying transport failures within the deadline."""
@@ -170,17 +187,25 @@ class Client:
             except json.JSONDecodeError as error:
                 raise ClientError(f"Reply was not JSON: {error}") from None
             else:
-                text, prompt_tokens, completion_tokens = self._parse(body)
+                (
+                    text,
+                    prompt_tokens,
+                    completion_tokens,
+                    reasoning,
+                    finish,
+                ) = self._parse(body)
                 return Reply(
                     text=text,
                     prompt_tokens=prompt_tokens,
                     completion_tokens=completion_tokens,
                     latency_s=time.perf_counter() - start,
                     attempts=attempt,
+                    reasoning_tokens=reasoning,
+                    finish_reason=finish,
                 )
             if attempt > self.retries:
                 break
-            time.sleep(min(2 ** attempt, 8))
+            time.sleep(min(2**attempt, 8))
         raise ClientError(f"No reply after {self.retries + 1} attempts: {last}")
 
 
@@ -256,12 +281,18 @@ class RawLog:
         self.path = pathlib.Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._handle = self.path.open("w", encoding="utf-8")
+        self._lock = threading.Lock()
 
     def write(self, record: Mapping[str, object]) -> None:
-        """Write one record, flushing so a crashed run keeps what it had."""
-        json.dump(record, self._handle, ensure_ascii=False, sort_keys=True)
-        self._handle.write("\n")
-        self._handle.flush()
+        """Write one record, flushing so a crashed run keeps what it had.
+
+        Calls made side by side may finish together, so records are written
+        one at a time.
+        """
+        with self._lock:
+            json.dump(record, self._handle, ensure_ascii=False, sort_keys=True)
+            self._handle.write("\n")
+            self._handle.flush()
 
     def close(self) -> None:
         """Close the underlying file."""
@@ -274,8 +305,122 @@ class RawLog:
         self.close()
 
 
+class ReplyCache:
+    """Append-only store of paid replies, so an interrupted run resumes free.
+
+    A key covers everything that defines the condition: provider, model,
+    effort, token cap, system prompt, user prompt and an optional tag such as
+    a repetition number. Running the same command again replays what is stored
+    and pays only for what is missing.
+    """
+
+    def __init__(
+        self, path: pathlib.Path, client: object, *, fresh: bool = False
+    ) -> None:
+        self.path = pathlib.Path(path)
+        self._scope = json.dumps(
+            [
+                getattr(client, "provider", None),
+                getattr(client, "model", None),
+                getattr(client, "effort", None),
+                getattr(client, "max_tokens", None),
+            ]
+        )
+        self._entries: dict[str, dict] = {}
+        self._lock = threading.Lock()
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        ends_clean = True
+        if self.path.exists() and not fresh:
+            text = self.path.read_text(encoding="utf-8")
+            ends_clean = not text or text.endswith("\n")
+            for line in text.splitlines():
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue  # a line cut short when an earlier run was killed
+                if isinstance(record, dict) and "key" in record:
+                    self._entries[record["key"]] = record
+        self._handle = self.path.open("w" if fresh else "a", encoding="utf-8")
+        if not ends_clean:
+            self._handle.write("\n")
+
+    def __len__(self) -> int:
+        return len(self._entries)
+
+    def key(self, system: str, user: str, tag: str = "") -> str:
+        """Identify one call under this run's condition."""
+        joined = "\x1f".join((self._scope, system, user, tag))
+        return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+    def adopt(self, path: pathlib.Path) -> int:
+        """Copy the replies another run stored into this store.
+
+        Returns how many were new. A reply this store already holds is kept,
+        so its own replies and earlier adoptions take precedence. A key covers
+        the client settings, so a reply made under other settings is copied
+        but never matches a call of this run.
+        """
+        added = 0
+        text = pathlib.Path(path).read_text(encoding="utf-8")
+        with self._lock:
+            for line in text.splitlines():
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(record, dict) or "key" not in record:
+                    continue
+                if record["key"] in self._entries:
+                    continue
+                self._entries[record["key"]] = record
+                json.dump(
+                    record, self._handle, ensure_ascii=False, sort_keys=True
+                )
+                self._handle.write("\n")
+                added += 1
+            self._handle.flush()
+        return added
+
+    def get(self, key: str) -> Reply | None:
+        """Return the stored reply for a call, if an earlier run paid for it."""
+        with self._lock:
+            stored = self._entries.get(key)
+        if stored is None:
+            return None
+        return Reply(
+            text=stored.get("text") or "",
+            prompt_tokens=stored.get("prompt_tokens"),
+            completion_tokens=stored.get("completion_tokens"),
+            latency_s=float(stored.get("latency_s") or 0.0),
+            attempts=0,
+            reasoning_tokens=stored.get("reasoning_tokens"),
+            finish_reason=stored.get("finish_reason"),
+        )
+
+    def put(self, key: str, reply: Reply) -> None:
+        """Store one reply, flushing so a killed run keeps what it paid for."""
+        record = {
+            "key": key,
+            "text": reply.text,
+            "prompt_tokens": reply.prompt_tokens,
+            "completion_tokens": reply.completion_tokens,
+            "reasoning_tokens": reply.reasoning_tokens,
+            "latency_s": round(reply.latency_s, 3),
+            "finish_reason": reply.finish_reason,
+        }
+        with self._lock:
+            self._entries[key] = record
+            json.dump(record, self._handle, ensure_ascii=False, sort_keys=True)
+            self._handle.write("\n")
+            self._handle.flush()
+
+    def close(self) -> None:
+        """Close the underlying file."""
+        self._handle.close()
+
+
 def provenance() -> dict[str, object]:
-    """Record the revision and source hashes a later reader needs to reproduce."""
+    """Record the revision and source hashes needed to reproduce a run."""
     root = pathlib.Path(__file__).resolve().parents[2]
     try:
         revision = subprocess.run(
@@ -386,20 +531,26 @@ class CliClient:
                     timeout=self.timeout,
                 )
             except subprocess.TimeoutExpired:
-                raise ClientError(f"claude -p exceeded {self.timeout}s") from None
+                raise ClientError(
+                    f"claude -p exceeded {self.timeout}s"
+                ) from None
             except FileNotFoundError:
                 raise ClientError(
-                    f"{self.binary!r} is not on PATH; run this where Claude Code is installed"
+                    f"{self.binary!r} is not on PATH; run this where "
+                    "Claude Code is installed"
                 ) from None
             stderr = (finished.stderr or "").strip()
             if finished.returncode != 0:
-                unknown = "--restricted" in stderr or "unknown option" in stderr.lower()
+                unknown = (
+                    "--restricted" in stderr
+                    or "unknown option" in stderr.lower()
+                )
                 if attempt == 1 and restricted and unknown:
                     if not self._warned:
                         print(
                             "WARNING: this Claude Code does not support "
-                            "--restricted; the agent keeps its tools and E4 may "
-                            "measure tool use rather than reasoning"
+                            "--restricted; the agent keeps its tools and E4 "
+                            "may measure tool use rather than reasoning"
                         )
                         self._warned = True
                     restricted = False
@@ -432,8 +583,14 @@ def build_client(args) -> object:
         provider=args.provider,
         temperature=args.temperature,
         timeout=args.timeout,
+        max_tokens=getattr(args, "max_tokens", 4096),
         effort=args.effort if args.provider == "openai" else "",
     )
+
+
+def cut_off(reply: Reply) -> bool:
+    """Whether the reply stopped at the token cap, not of its own accord."""
+    return reply.finish_reason in ("length", "max_tokens")
 
 
 def add_client_arguments(parser) -> None:
@@ -447,8 +604,22 @@ def add_client_arguments(parser) -> None:
     parser.add_argument(
         "--effort",
         default="medium",
-        choices=["low", "medium", "high", "xhigh", "max"],
+        help=(
+            "Reasoning effort. Which levels exist depends on the model, so "
+            "this is not validated here: an unsupported value is refused by "
+            "the backend, whose error names the levels that model accepts. "
+            "gpt-6.2-sol takes low, medium, high and xhigh; Astra adds max."
+        ),
     )
     parser.add_argument("--no-restricted", action="store_true")
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--timeout", type=float, default=180.0)
+    parser.add_argument(
+        "--max-tokens",
+        type=int,
+        default=4096,
+        help=(
+            "Cap on output tokens per call, reasoning included. A reply cut "
+            "off at the cap is recorded as such, not as a wrong answer."
+        ),
+    )

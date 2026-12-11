@@ -1,0 +1,37 @@
+{
+  "calls_planned": 65,
+  "calls_recorded": 65,
+  "calls_replayed": 0,
+  "effort": "medium",
+  "instances": {
+    "tw16_34_s13": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw16_34_s3": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw16_34_s7": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw24_49_s1": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw24_49_s4": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw24_49_s7": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw32_67_s11": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw32_67_s9": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw48_104_s4": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw48_104_s5": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw64_137_s0": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw64_137_s4": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree",
+    "tw64_137_s7": "an unsatisfiable scale graph without one edge; verdict from an independent DSATUR search and the project solver, which agree"
+  },
+  "interrupted": false,
+  "max_tokens": 16384,
+  "model": "gpt-6.2-sol",
+  "provider": "openai",
+  "repeats": 5,
+  "restricted": null,
+  "revision": "1af29ef",
+  "source_sha256": {
+    "csp/checker.py": "ea614329d3f2ec3d",
+    "csp/problems.py": "0c82468baa13f293",
+    "csp/solver.py": "a9ce668a71989681"
+  },
+  "temperature": 0.0,
+  "timestamp": "2026-12-06T09:01:55.485743+00:00",
+  "truth_source": "results/known_answers.md",
+  "workers": 6
+}

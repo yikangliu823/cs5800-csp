@@ -1,0 +1,25 @@
+{
+  "answered": 7,
+  "effort": "medium",
+  "effort_top": "high",
+  "max_tokens": 8192,
+  "max_tokens_top": 16384,
+  "model": "gpt-6.2-sol",
+  "note": "Each position is a risky decision an earlier search met: some candidate value can still reach a solution and some cannot. The prompt is the one that search sent.",
+  "positions": 7,
+  "provider": "openai",
+  "revision": "1af29ef",
+  "source_sha256": {
+    "csp/checker.py": "ea614329d3f2ec3d",
+    "csp/problems.py": "0c82468baa13f293",
+    "csp/solver.py": "a9ce668a71989681"
+  },
+  "sources": [
+    "results/e5_held"
+  ],
+  "timestamp": "2026-12-05T20:01:26.342420+00:00",
+  "top_band": [
+    8,
+    12
+  ]
+}

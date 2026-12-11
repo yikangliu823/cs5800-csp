@@ -1,0 +1,32 @@
+{
+  "calls_planned": 40,
+  "calls_recorded": 40,
+  "calls_replayed": 0,
+  "effort": "medium",
+  "instances": {
+    "australia": "18 colorings, derived by hand",
+    "australia2": "odd cycle WA-NT-SA has no 2-coloring",
+    "k4": "K4 needs four colors",
+    "nqueens8": "OEIS A000170: 92",
+    "sudoku4": "2 solutions by exhaustive enumeration",
+    "sudoku_easy1": "solved grid in Norvig, Solving Every Sudoku Puzzle",
+    "triangle2": "an odd cycle has no 2-coloring",
+    "usa48": "four color theorem"
+  },
+  "interrupted": false,
+  "max_tokens": 4096,
+  "model": "gpt-6.2-sol",
+  "provider": "openai",
+  "repeats": 5,
+  "restricted": null,
+  "revision": "1af29ef",
+  "source_sha256": {
+    "csp/checker.py": "ea614329d3f2ec3d",
+    "csp/problems.py": "0c82468baa13f293",
+    "csp/solver.py": "a9ce668a71989681"
+  },
+  "temperature": 0.0,
+  "timestamp": "2026-12-05T21:21:54.532725+00:00",
+  "truth_source": "results/known_answers.md",
+  "workers": 4
+}

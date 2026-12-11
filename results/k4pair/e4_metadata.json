@@ -1,0 +1,33 @@
+{
+  "effort": "medium",
+  "instances": {
+    "kp11_20_s11_base": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_20_s11_ctl": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_20_s11_k4": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_20_s2_base": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_20_s2_ctl": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_20_s2_k4": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_20_s39_base": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_20_s39_ctl": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_20_s39_k4": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_21_s2_base": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_21_s2_ctl": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_21_s2_k4": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_21_s7_base": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_21_s7_ctl": "edge superset of a graph proved unsatisfiable by exhaustive enumeration",
+    "kp11_21_s7_k4": "edge superset of a graph proved unsatisfiable by exhaustive enumeration"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai",
+  "repeats": 5,
+  "restricted": null,
+  "revision": "1af29ef",
+  "source_sha256": {
+    "csp/checker.py": "ea614329d3f2ec3d",
+    "csp/problems.py": "0c82468baa13f293",
+    "csp/solver.py": "a9ce668a71989681"
+  },
+  "temperature": 0.0,
+  "timestamp": "2026-12-04T08:36:25.101016+00:00",
+  "truth_source": "results/known_answers.md"
+}

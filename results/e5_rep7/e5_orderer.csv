@@ -1,0 +1,10 @@
+instance,condition,model,provider,orderer_calls,orderer_seconds,api_calls,cache_hits,repairs,failures,budget_stops,exhausted_budget,decisions,replayed,truncations,completed,stop_reason,backtracks_lower_bound,prompt_tokens,completion_tokens,reasoning_tokens,model_seconds,top_calls,top_fallbacks,billed_prompt_tokens,billed_completion_tokens,spared
+nqueens12,llm,gpt-6.2-sol,openai,12,96.128,7,0,0,0,0,False,7,0,0,True,,0,3061,7769,7527,96.1,0,0,3061,7769,0
+nqueens13,llm,gpt-6.2-sol,openai,13,76.297,9,0,0,0,0,False,9,0,0,True,,0,4042,5977,5719,76.2,0,0,4042,5977,0
+nqueens14,llm,gpt-6.2-sol,openai,266,104.583,11,0,0,0,0,False,11,0,0,True,,252,5105,7808,7482,104.5,0,0,5105,7808,135
+nqueens15,llm,gpt-6.2-sol,openai,58,91.291,10,0,0,0,0,False,10,0,0,True,,43,5422,7155,6845,91.2,0,0,5422,7155,25
+nqueens16,llm,gpt-6.2-sol,openai,110,84.398,12,0,0,0,0,False,12,0,0,True,,94,6697,6253,5910,84.3,0,0,6697,6253,56
+nqueens17,llm,gpt-6.2-sol,openai,124,103.753,13,0,0,0,0,False,13,0,0,True,,107,7671,8019,7633,103.6,0,0,7671,8019,57
+nqueens18,llm,gpt-6.2-sol,openai,394,135.368,13,0,0,0,0,False,13,0,0,True,,376,8497,10784,10332,135.0,0,0,8497,10784,189
+nqueens19,llm,gpt-6.2-sol,openai,85,141.78,15,0,0,0,0,False,15,0,0,True,,66,10150,10896,10385,141.3,0,0,10150,10896,28
+nqueens20,llm,gpt-6.2-sol,openai,53,158.708,16,0,0,0,0,False,16,0,0,True,,33,11607,12287,11728,158.1,0,0,11607,12287,12
