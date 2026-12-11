@@ -427,6 +427,11 @@ baselines, and the share of live first values by queens left),
 variables), `results/e5_summary.csv` (one row per board) and
 `results/e4_summary.csv` (one row per family).
 
+With `--slides` it also writes the three panels one to a file and without
+their titles, `results/slide_e5_backtracks.png`,
+`results/slide_e5_first_value.png` and `results/slide_e4_outcomes.png`, in
+type large enough to read on a slide.
+
 ## Audit
 
 `e45_audit` derives the recorded results again by other means. For E4 it

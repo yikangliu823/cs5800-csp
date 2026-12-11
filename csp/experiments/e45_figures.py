@@ -10,9 +10,14 @@ the E5 searches with `e5_rescore`, and writes two figures and two tables:
     e5_summary.csv     one row per board
     e4_summary.csv     one row per instance family
 
+With `--slides` it also writes the three panels one to a file and without
+their titles (`slide_e5_backtracks.png`, `slide_e5_first_value.png`,
+`slide_e4_outcomes.png`), drawn to be shown at twice their size on a slide.
+
 Run:
     python -m pip install -r requirements.txt
     python -m csp.experiments.e45_figures --results results
+    python -m csp.experiments.e45_figures --results results --slides
 """
 
 from __future__ import annotations
@@ -75,6 +80,21 @@ STYLE = {
     "savefig.dpi": 400,
     "savefig.bbox": "tight",
 }
+# Type sizes of the slide panels. Shown 6.9 in wide on a 13.33 in slide,
+# nearly twice the size they are drawn at, their smallest text is 18 pt.
+SLIDE_SIZES = {
+    "font.size": 11,
+    "axes.titlesize": 11,
+    "axes.labelsize": 11,
+    "legend.fontsize": 10,
+    "xtick.labelsize": 10,
+    "ytick.labelsize": 10,
+}
+SLIDE_PANELS = (
+    "slide_e5_backtracks.png",
+    "slide_e5_first_value.png",
+    "slide_e4_outcomes.png",
+)
 
 
 def _read(path: pathlib.Path) -> list[dict[str, str]]:
@@ -267,18 +287,15 @@ def _bars(
     ]
 
 
-def draw_e5(data: Mapping[str, object]):
-    """Draw the two E5 panels and return the figure."""
+def panel_backtracks(
+    left: object, data: Mapping[str, object], *, title: bool = True
+) -> None:
+    """Draw every search of every board beside the baselines on one axes."""
     from matplotlib import ticker  # pylint: disable=import-outside-toplevel
     import matplotlib.pyplot as plt  # pylint: disable=import-outside-toplevel
 
-    fig, (left, right) = plt.subplots(
-        1, 2, figsize=(6.5, 2.85), layout="constrained"
-    )
     boards = data["boards"]
     sizes = sorted(boards)
-
-    # Panel a: every search of every board beside the baselines.
     quarters = {
         size: statistics.quantiles(
             boards[size]["random"], n=4, method="inclusive"
@@ -361,10 +378,11 @@ def draw_e5(data: Mapping[str, object]):
         if statistics.median(boards[size]["model"])
         > statistics.median(boards[size]["random"])
     )
-    left.set_title(
-        f"The model's order is worse than a\nrandom order on "
-        f"{worse} of {len(sizes)} boards"
-    )
+    if title:
+        left.set_title(
+            f"The model's order is worse than a\nrandom order on "
+            f"{worse} of {len(sizes)} boards"
+        )
     handles, labels = left.get_legend_handles_labels()
     order = [
         labels.index(name)
@@ -392,11 +410,15 @@ def draw_e5(data: Mapping[str, object]):
         transform=left.transAxes,
         ha="right",
         va="top",
-        fontsize=8,
+        fontsize=plt.rcParams["legend.fontsize"],
         color=NOTE,
     )
 
-    # Panel b: was the first value alive, by queens left to place.
+
+def panel_first_value(
+    right: object, data: Mapping[str, object], *, title: bool = True
+) -> None:
+    """Draw how often the first value was alive, by queens left to place."""
     medium = _pooled(data["medium"], ("asks", "alive", "lcv", "chance"))
     lefts = sorted(medium)
     shares = [100 * medium[k]["alive"] / medium[k]["asks"] for k in lefts]
@@ -456,30 +478,52 @@ def draw_e5(data: Mapping[str, object]):
     right.set_yticks([0, 25, 50, 75, 100])
     right.set_xlabel("Queens still to place")
     right.set_ylabel("First value can reach a solution (%)")
-    right.set_title(
-        "The model's first value is reliable\nonly late in the search"
-    )
+    if title:
+        right.set_title(
+            "The model's first value is reliable\nonly late in the search"
+        )
     right.legend(
         loc="lower left",
         handlelength=2.2,
         labelspacing=0.25,
         borderaxespad=0.2,
     )
+
+
+def draw_e5(data: Mapping[str, object]):
+    """Draw the two E5 panels and return the figure."""
+    import matplotlib.pyplot as plt  # pylint: disable=import-outside-toplevel
+
+    fig, (left, right) = plt.subplots(
+        1, 2, figsize=(6.5, 2.85), layout="constrained"
+    )
+    panel_backtracks(left, data)
+    panel_first_value(right, data)
     for axis, letter in ((left, "a"), (right, "b")):
         axis.text(
             -0.17,
             1.13,
             letter,
             transform=axis.transAxes,
-            fontsize=10,
+            fontsize=plt.rcParams["font.size"] + 1,
             fontweight="bold",
             va="bottom",
         )
     return fig
 
 
-def draw_e4(calls: Mapping[str, Sequence[Mapping[str, str]]]):
-    """Draw the outcomes of the direct answers by size and return the figure."""
+def panel_outcomes(
+    axis: object,
+    calls: Mapping[str, Sequence[Mapping[str, str]]],
+    *,
+    title: bool = True,
+    cue_rise: float = 3.4,
+) -> None:
+    """Draw the outcomes of the direct answers by size on one axes.
+
+    `cue_rise` is how far above the bars, in calls, the caption of the
+    counts is written; larger type needs more.
+    """
     import matplotlib.pyplot as plt  # pylint: disable=import-outside-toplevel
 
     counts: dict[int, dict[str, int]] = {}
@@ -490,7 +534,6 @@ def draw_e4(calls: Mapping[str, Sequence[Mapping[str, str]]]):
             )
             cell[_kind(row)] += 1
     sizes = sorted(counts)
-    fig, axis = plt.subplots(figsize=(3.5, 2.7), layout="constrained")
     places = range(len(sizes))
     right = [counts[size]["right"] for size in sizes]
     wrong = [counts[size]["wrong"] for size in sizes]
@@ -524,14 +567,14 @@ def draw_e4(calls: Mapping[str, Sequence[Mapping[str, str]]]):
             f"{failed}",
             ha="center",
             va="bottom",
-            fontsize=8,
+            fontsize=plt.rcParams["legend.fontsize"],
             color=NOTE,
         )
     axis.text(
         -0.45,
-        sum(counts[sizes[0]].values()) + 3.4,
+        sum(counts[sizes[0]].values()) + cue_rise,
         "calls not right, of 30",
-        fontsize=8,
+        fontsize=plt.rcParams["legend.fontsize"],
         color=NOTE,
         va="bottom",
     )
@@ -542,17 +585,66 @@ def draw_e4(calls: Mapping[str, Sequence[Mapping[str, str]]]):
     axis.set_xlabel("Variables in the 3-colouring instance")
     axis.set_ylabel("Calls")
     last = counts[sizes[-1]]
-    axis.set_title(
-        "Answering alone: scattered errors up to "
-        f"{sizes[-2]}\nvariables, {last['wrong'] + last['none']} of "
-        f"{sum(last.values())} calls fail at {sizes[-1]}"
-    )
+    if title:
+        axis.set_title(
+            "Answering alone: scattered errors up to "
+            f"{sizes[-2]}\nvariables, {last['wrong'] + last['none']} of "
+            f"{sum(last.values())} calls fail at {sizes[-1]}"
+        )
+
+
+def draw_e4(calls: Mapping[str, Sequence[Mapping[str, str]]]):
+    """Draw the outcomes of the direct answers by size and return the figure."""
+    import matplotlib.pyplot as plt  # pylint: disable=import-outside-toplevel
+
+    fig, axis = plt.subplots(figsize=(3.5, 2.7), layout="constrained")
+    panel_outcomes(axis, calls)
     fig.legend(
         loc="outside lower center",
         ncols=3,
         handlelength=1.2,
         columnspacing=1.0,
     )
+    return fig
+
+
+def draw_slide_panel(
+    name: str,
+    data: Mapping[str, object],
+    calls: Mapping[str, Sequence[Mapping[str, str]]],
+):
+    """Draw one panel alone and without its title, for a slide."""
+    import matplotlib.pyplot as plt  # pylint: disable=import-outside-toplevel
+
+    with plt.rc_context(SLIDE_SIZES):
+        fig, axis = plt.subplots(figsize=(3.7, 2.9), layout="constrained")
+        if name == "slide_e5_backtracks.png":
+            panel_backtracks(axis, data, title=False)
+        elif name == "slide_e5_first_value.png":
+            panel_first_value(axis, data, title=False)
+            # At this type size the label is longer than the axis, so it is
+            # written above it, and the legend no longer fits under the
+            # curves.
+            axis.set_title(axis.get_ylabel(), loc="left")
+            axis.set_ylabel("")
+            axis.get_legend().remove()
+            fig.legend(
+                loc="outside lower center",
+                ncols=2,
+                handlelength=2.2,
+                columnspacing=1.0,
+            )
+        else:
+            panel_outcomes(axis, calls, title=False, cue_rise=5.0)
+            axis.set_ylim(0, 40)
+            fig.legend(
+                loc="outside lower center",
+                ncols=2,
+                handlelength=1.2,
+                columnspacing=1.0,
+            )
+        # Ticks take their size when first drawn, so draw inside the context.
+        fig.canvas.draw()
     return fig
 
 
@@ -570,6 +662,11 @@ def main() -> None:
         type=pathlib.Path,
         default=None,
         help="Where to write; the results directory if not given.",
+    )
+    parser.add_argument(
+        "--slides",
+        action="store_true",
+        help="Also write each panel alone, sized for a slide.",
     )
     args = parser.parse_args()
     output = args.output or args.results
@@ -592,6 +689,12 @@ def main() -> None:
         figure.savefig(output / name)
         plt.close(figure)
         print(f"wrote {output / name}")
+    if args.slides:
+        for name in SLIDE_PANELS:
+            figure = draw_slide_panel(name, searches, calls)
+            figure.savefig(output / name, dpi=600)
+            plt.close(figure)
+            print(f"wrote {output / name}")
     print(f"wrote {output / 'e5_summary.csv'} and {output / 'e4_summary.csv'}")
 
 
